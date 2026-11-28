@@ -91,6 +91,8 @@ jobs:
         run: pnpm exec nuxt prepare
       - name: Test editorial API, PostgREST, disposable database and UI
         run: node tests/integration/catalog/run.mjs
+      - name: Verify catalog overlap with synthetic volume
+        run: pnpm test:catalog-volume
       - name: Upload synthetic catalog evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -100,3 +102,5 @@ jobs:
           path: |
             /tmp/meaprovae-catalog-integration-*/result.json
             /tmp/meaprovae-catalog-integration-*/*.png
+            /tmp/meaprovae-catalog-volume-*/volume-result.json
+            /tmp/meaprovae-catalog-volume-*/volume-plan-*.json

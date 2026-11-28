@@ -14,7 +14,8 @@
     "test:watch": "nuxt prepare && vitest",
     "content:validate": "node scripts/validate-question-bank.mjs",
     "content:check": "python3 scripts/content/check_math_release.py",
-    "test:catalog-integration": "node tests/integration/catalog/run.mjs"
+    "test:catalog-integration": "node tests/integration/catalog/run.mjs",
+    "test:catalog-volume": "node tests/integration/catalog/volume.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

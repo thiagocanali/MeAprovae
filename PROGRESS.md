@@ -1,5 +1,13 @@
 # PROGRESS.md — execução e entregas
 
+## Fase 11 — 28/11/2026, cenário de volume e fechamento
+
+- Continuidade após conferência do remoto f89312f e da CI #456 aprovada. Cinco tarefas independentes: medição sintética, promoção do runner reproduzível, verificação das contagens, evidências de planos na CI e documentação/checkpoint. Nenhuma mudança de interface ou comportamento produtivo neste recorte.
+- `pnpm test:catalog-volume` cria seu próprio PostgreSQL 17 e aplica as migrations somente nele: 2.000 modelos em draft, 5.000 questões sintéticas, 40.000 itens e 50 lotes. Consulta como authenticated/editor e confirma sete modelos com IDs comuns e 39 por famílias, sem contar a própria linhagem. Sem banco remoto, credenciais externas, publicação ou revisão humana.
+- Runner versionado aprovado localmente: três execuções aquecidas de EXPLAIN ANALYZE/BUFFERS, 166,454 / 199,238 / 196,977 ms de PostgreSQL. Não mede SLA, rede, Auth, cold cache ou concorrência hospedada. CI recebe cenário e resumos/planos como artefatos; sem limiar de tempo que gere intermitência.
+- Artefatos e script manual preservados em /workspace/work/catalog-phase11-2026-11-28; guia reproduzível em docs/EXAM_CATALOG_VOLUME.md. Typecheck/build, 276 unitários, SQL completo, integração real e matriz de 192 combinações do código funcional já aprovados no lote anterior/CI #456.
+- Commit e CI final serão conferidos após este push. Retomada: homologação humana/Auth hospedado autorizados, validação dos alertas e objetivos/taxonomias por editores e medição com distribuição real/concorrência. Scanner Advisors não foi declarado aprovado. Preservar #71 draft, #66 intocada e gates de schema/RLS/publicação; nenhum merge ou deploy manual.
+
 ## Fase 11 — 28/11/2026, famílias de origem e contrato de publicação (draft)
 
 - Sincronização repetida após reinício: main 887c8d5, PRs abertas #71/#66 em draft; remoto da #71 em 9475112 antes do lote e em 24f8705 após o primeiro push. Nenhuma alteração de outro agente sobrescrita. AGENTS e documentos de catálogo/API/staging conferidos. O lote anterior ficou registrado em 9b55e70 e 24f8705, com CI #455 aprovada nos três jobs.
@@ -9,7 +17,7 @@
 - Validado: 276 testes/32 arquivos (13 além da base 9475112), typecheck, build Vercel, suíte PostgreSQL completa e integração real Nuxt/PostgREST/Chromium. Fonte editada/manifesto ambíguo descartados, paginação das duas listas, RLS, revogação, CAS 200/409, clone isolado e snapshots preservados. Claro/escuro em celular/desktop sem overflow/pageerrors, capturas conferidas. Artefatos em /workspace/work/catalog-phase11-2026-11-28.
 - Contrato de publicação futura documentado sem habilitar estados produtivos. Documentos históricos reconciliados com o código e os 20 modelos estáticos ainda draft. Nenhuma migration produtiva, publicação, merge, deploy manual ou alteração da #66.
 - Limite de ferramenta: advisors CLI foi tentado somente no PostgreSQL descartável, sem conexão produtiva; não concluiu porque exigiu TLS não disponível nesse servidor bruto. Não declarar advisors aprovados. A revisão de schema/RLS continua gate para Supabase completo autorizado, além dos testes reais já aprovados.
-- Commit/CI deste complemento serão registrados após o push na mesma PR. Retomada: homologação humana e Auth hospedado em ambiente autorizado, avaliação dos alertas por editores, mapeamento revisado de objetivos/taxonomias e medição com volume representativo. Publicação e #66 permanecem bloqueadas pelos gates específicos.
+- Complemento registrado em f89312f na mesma PR. [CI #456](https://github.com/thiagocanali/MeAprovae/actions/runs/46165031383) aprovada nos três jobs, incluindo integração real. Retomada: homologação humana e Auth hospedado em ambiente autorizado, avaliação dos alertas por editores, mapeamento revisado de objetivos/taxonomias e medição com volume representativo. Publicação e #66 permanecem bloqueadas pelos gates específicos.
 
 ## Continuação de 27/11/2026 — integração real e qualidade do catálogo (draft)
 

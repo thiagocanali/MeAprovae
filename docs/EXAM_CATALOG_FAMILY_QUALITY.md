@@ -34,3 +34,7 @@ A CI #455 aprovou o lote anterior nos jobs validate, database e catalog-integrat
 ## Próximo checkpoint
 
 Homologação humana controlada, avaliação dos alertas com editores reais, mapeamento revisado entre taxonomias/objetivos e medição em catálogo com volume representativo. Antes disso, nenhuma alegação de diversidade pedagógica comprovada ou liberação ao estudante. Schema/RLS e retenção precisam de aprovação específica; #66 continua bloqueada pela homologação de autenticação.
+
+## Medição adicional
+
+[Ensaio de volume reproduzível](EXAM_CATALOG_VOLUME.md) confere 2.000 modelos/5.000 questões/40.000 itens sintéticos e registra planos/tempos locais, sem afirmar SLA ou substituir homologação hospedada.
