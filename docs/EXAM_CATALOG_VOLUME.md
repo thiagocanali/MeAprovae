@@ -9,3 +9,5 @@ Após aquecimento, executa três `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` e sal
 Não há limite de tempo rígido para aprovação: evitar testes intermitentes por hardware da CI. Contagens e correção são obrigatórias; os tempos ficam como evidência. A CI executa o cenário após o fluxo integrado e anexa somente resumos/planos sintéticos, sem JWTs, cookies ou credenciais.
 
 Artefatos locais: `/workspace/work/catalog-phase11-2026-11-28`. Continuar a homologação com volume e distribuição representativos, concorrência real e métricas de ambiente autorizado antes de implantar. As restrições de publicação e revisão de schema/RLS da #71 continuam vigentes, e a #66 não é modificada por este teste.
+
+Validação remota: [CI #457](https://github.com/thiagocanali/MeAprovae/actions/runs/46193885013) aprovada sobre `8c600b1`, com execução do cenário e artefatos publicados no próprio run. Isso é evidência de teste em infraestrutura de CI, não homologação de produção.

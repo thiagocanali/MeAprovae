@@ -29,7 +29,7 @@ Resultado local: **276 testes/32 arquivos**, typecheck, build Vercel, suíte SQL
 
 Advisors CLI foi tentado apenas no PostgreSQL descartável; a verificação não concluiu por exigência de TLS indisponível nesse servidor bruto. Não equivale a aprovação do scanner. Requer execução em Supabase completo de homologação autorizado, preservando o bloqueio de schema/RLS.
 
-A CI #455 aprovou o lote anterior nos jobs validate, database e catalog-integration. Resultados deste complemento e o HEAD exato são registrados no PROGRESS e na mesma PR. Não usar a CI anterior como aprovação de código novo.
+A CI #455 aprovou o lote inicial; a CI #456 aprovou este complemento em f89312f nos jobs validate, database e catalog-integration. A CI #457 aprovou 8c600b1, incluindo o cenário de volume. Fechamento documental e HEAD final ficam identificados no PROGRESS e na mesma PR; CI anterior não é usada para aprovar código novo.
 
 ## Próximo checkpoint
 
