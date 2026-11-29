@@ -2,6 +2,7 @@
 import authMiddleware from '~/middleware/auth'
 import {
   filterOfficialExams,
+  countVerifiedOfficialExamPairs,
   type OfficialExam,
 } from '~~/shared/domain/content/official-exams'
 definePageMeta({ layout: 'workspace', middleware: authMiddleware })
@@ -42,7 +43,7 @@ const results = computed(() =>
   ),
 )
 const ready = computed(
-  () => results.value.filter((exam) => exam.downloadVerified).length,
+  () => countVerifiedOfficialExamPairs(results.value),
 )
 const page = computed(() =>
   Math.max(
