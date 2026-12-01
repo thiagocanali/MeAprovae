@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   filterOfficialExams,
+  countVerifiedOfficialExamPairs,
   isOfficialExamUrl,
   officialArchiveForContest,
   type OfficialExam,
@@ -102,6 +103,25 @@ describe('official exam source catalog', () => {
       2,
     )
   })
+  it('counts verified PDFs in the filtered results, not the entire catalog', () => {
+    expect(countVerifiedOfficialExamPairs(catalog.exams)).toBe(21)
+    expect(
+      countVerifiedOfficialExamPairs(
+        filterOfficialExams(catalog.exams, '', 'CNU 2', '2025'),
+      ),
+    ).toBe(9)
+    expect(
+      countVerifiedOfficialExamPairs(
+        filterOfficialExams(catalog.exams, '', 'Enem', '2024'),
+      ),
+    ).toBe(0)
+    expect(
+      countVerifiedOfficialExamPairs(
+        filterOfficialExams(catalog.exams, 'not-found-fixture', '', ''),
+      ),
+    ).toBe(0)
+  })
+
   it('rejects external, executable, credential and port URLs', () => {
     for (const url of [
       'https://example.org/exam.pdf',
