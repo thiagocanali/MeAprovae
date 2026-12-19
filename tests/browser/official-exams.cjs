@@ -48,12 +48,14 @@ const catalog = JSON.parse(
       .getByText('36 referências encontradas', { exact: true })
       .waitFor()
     assert.equal(await page.locator('.contest-card').count(), 12)
+    await page.getByText('21 pares de PDFs conferidos entre as referências encontradas.', { exact: false }).waitFor()
     await page.locator('#official-event').selectOption('CNU 2')
     await page.locator('#official-year').selectOption('2025')
     await page
       .getByRole('button', { name: 'Buscar provas', exact: true })
       .click()
     await page.getByText('9 referências encontradas', { exact: true }).waitFor()
+    await page.getByText('9 pares de PDFs conferidos entre as referências encontradas.', { exact: false }).waitFor()
     assert.equal(
       await page.getByRole('link', { name: /Abrir prova/ }).count(),
       9,
@@ -92,6 +94,7 @@ const catalog = JSON.parse(
       .getByRole('button', { name: 'Buscar provas', exact: true })
       .click()
     await page.getByText('2 referências encontradas', { exact: true }).waitFor()
+    await page.getByText('0 pares de PDFs conferidos entre as referências encontradas.', { exact: false }).waitFor()
     assert.equal(
       await page.getByRole('link', { name: /Abrir prova/ }).count(),
       0,
@@ -108,6 +111,7 @@ const catalog = JSON.parse(
     await page
       .getByRole('heading', { name: 'Nenhuma prova encontrada.', exact: true })
       .waitFor()
+    await page.getByText('0 pares de PDFs conferidos entre as referências encontradas.', { exact: false }).waitFor()
     await page
       .getByRole('button', { name: 'Ver todas as provas', exact: true })
       .click()

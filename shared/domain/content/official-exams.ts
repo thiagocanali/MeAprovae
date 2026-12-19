@@ -60,6 +60,11 @@ export function filterOfficialExams(
       ),
   )
 }
+/** Count confirmed proof/key pairs within the caller's visible results. */
+export function countVerifiedOfficialExamPairs(exams: OfficialExam[]): number {
+  return exams.filter((exam) => exam.downloadVerified).length
+}
+
 export function officialArchiveForContest(slug: string) {
   const entries: Record<string, { event: string; year: string }> = {
     'acervo-cnu-2024': { event: 'CNU 1', year: '2024' },

@@ -26,6 +26,34 @@ A aplicação está sendo evoluída em **Nuxt 4 + Vue 3 + TypeScript**, com CSS 
 - Repositório: https://github.com/thiagocanali/MeAprovae
 - Guia de deploy: [DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
+## Para quem está avaliando o projeto
+
+- [Registrar uma tentativa](server/api/study/attempts.post.ts): identidade validada no servidor, UUIDs e chave de idempotência.
+- [Acesso editorial](server/utils/admin.ts): papel consultado no banco, separado da autenticação.
+- [Testes unitários](tests/unit/) e [CI](.github/workflows/ci.yml): regras de estudo e verificação SQL em PostgreSQL descartável.
+
+A [apresentação pública](https://meaprovae.vercel.app) está disponível. Isso não comprova homologação de todos os fluxos autenticados. As PRs [#66](https://github.com/thiagocanali/MeAprovae/pull/66) e [#71](https://github.com/thiagocanali/MeAprovae/pull/71) permanecem entregas em revisão, separadas da `main`.
+
+## Executar localmente
+
+Requer Node.js 22.12+ e pnpm 9.15.9, conforme `package.json` e lockfile.
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env
+pnpm dev
+```
+
+No PowerShell, `Copy-Item .env.example .env` também pode ser usado. Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` somente com recursos autorizados de desenvolvimento para os fluxos de autenticação e dados. Instalar dependências não provisiona o banco; consulte [DEPLOYMENT.md](docs/DEPLOYMENT.md) antes de migrations ou configuração hospedada.
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Os testes unitários não substituem testes SQL nem homologação com Auth hospedado. A CI possui um job separado para migrations e isolamento editorial com PostgreSQL 17 descartável. Não use dados ou banco de produção nos testes.
+
 ## Documentação
 
 | Documento | Finalidade |

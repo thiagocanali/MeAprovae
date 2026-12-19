@@ -2,6 +2,7 @@
 import authMiddleware from '~/middleware/auth'
 import {
   filterOfficialExams,
+  countVerifiedOfficialExamPairs,
   type OfficialExam,
 } from '~~/shared/domain/content/official-exams'
 definePageMeta({ layout: 'workspace', middleware: authMiddleware })
@@ -42,7 +43,7 @@ const results = computed(() =>
   ),
 )
 const ready = computed(
-  () => exams.value.filter((exam) => exam.downloadVerified).length,
+  () => countVerifiedOfficialExamPairs(results.value),
 )
 const page = computed(() =>
   Math.max(
@@ -166,7 +167,7 @@ function clear() {
         </p>
       </div>
       <p class="contest-description" style="margin-bottom: 22px">
-        {{ ready }} pares de PDFs conferidos no acervo. Para as demais
+        {{ ready }} {{ ready === 1 ? 'par de PDFs conferido' : 'pares de PDFs conferidos' }} entre as referências encontradas. Para as demais
         referências, abra a página oficial e consulte os arquivos disponíveis.
       </p>
       <div v-if="!results.length" class="contest-state">
