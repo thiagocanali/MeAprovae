@@ -1,5 +1,6 @@
 import { createError, readBody } from 'h3'
 import { createSupabaseServerClient } from '../../utils/supabase'
+import { classifyAuthProviderFailure } from '../../utils/auth-provider-error'
 import { isValidPassword, normalizeEmail } from '../../../shared/domain/auth/validation'
 
 interface LoginBody {
@@ -17,8 +18,21 @@ export default defineEventHandler(async (event) => {
   }
 
   const supabase = createSupabaseServerClient(event)
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  let result
 
-  if (error || !data.user) throw createError({ statusCode: 401, statusMessage: 'E-mail ou senha inválidos.' })
-  return { user: { id: data.user.id, email: data.user.email } }
+  try {
+    result = await supabase.auth.signInWithPassword({ email, password })
+  } catch (error) {
+    throw createError(classifyAuthProviderFailure(error, 'login'))
+  }
+
+  if (result.error) {
+    throw createError(classifyAuthProviderFailure(result.error, 'login'))
+  }
+
+  if (!result.data.user) {
+    throw createError({ statusCode: 401, statusMessage: 'E-mail ou senha inválidos.' })
+  }
+
+  return { user: { id: result.data.user.id, email: result.data.user.email } }
 })
