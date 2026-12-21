@@ -33,12 +33,15 @@ describe('classifyAuthProviderFailure', () => {
     ).toBe(503)
   })
 
-  it('maps provider rate limits to 429', () => {
+  it('maps provider rate limits by status or known error code to 429', () => {
     expect(
       classifyAuthProviderFailure(
         { code: 'over_request_rate_limit', status: 429 },
         'register',
       ).statusCode,
+    ).toBe(429)
+    expect(
+      classifyAuthProviderFailure({ status: 429 }, 'login').statusCode,
     ).toBe(429)
   })
 

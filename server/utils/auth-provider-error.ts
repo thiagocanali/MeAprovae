@@ -48,7 +48,10 @@ export function classifyAuthProviderFailure(
   const status = readProviderField(error, 'status')
   const name = readProviderField(error, 'name')
 
-  if (typeof code === 'string' && rateLimitCodes.has(code)) {
+  if (
+    status === 429 ||
+    (typeof code === 'string' && rateLimitCodes.has(code))
+  ) {
     return {
       statusCode: 429,
       statusMessage: 'Muitas tentativas. Aguarde um pouco e tente novamente.',
@@ -76,10 +79,7 @@ export function classifyAuthProviderFailure(
 
   // Provider 5xx, retryable fetch failures, thrown network errors, and
   // unrecognized provider responses must not look like bad credentials.
-  if (
-    typeof status === 'number' &&
-    status >= 500
-  ) {
+  if (typeof status === 'number' && status >= 500) {
     return { statusCode: 503, statusMessage: unavailableMessage }
   }
 
