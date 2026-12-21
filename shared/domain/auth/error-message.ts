@@ -1,6 +1,9 @@
 const publicMessages = new Set([
   'Informe e-mail e senha válidos.',
   'E-mail ou senha inválidos.',
+  'Confirme seu e-mail antes de entrar.',
+  'Muitas tentativas. Aguarde um pouco e tente novamente.',
+  'Serviço de autenticação temporariamente indisponível. Tente novamente mais tarde.',
   'Informe um e-mail válido.',
   'A senha deve ter entre 8 e 72 caracteres.',
   'Informe um nome entre 2 e 60 caracteres.',
