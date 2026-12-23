@@ -6,7 +6,7 @@ create table public.exam_catalog_reviews (
  version integer not null,
  edit_revision integer not null check(edit_revision>0),
  fingerprint text not null check(fingerprint ~ '^[a-f0-9]{64}$'),
- reviewer_id uuid not null references auth.users(id) on delete restrict,
+ reviewer_id uuid not null references public.auth_users(id) on delete restrict,
  reviewer_role text not null check(reviewer_role in ('editor','owner')),
  decision text not null check(decision in ('approved','changes_requested')),
  notes text not null check(char_length(btrim(notes)) between 20 and 4000),
