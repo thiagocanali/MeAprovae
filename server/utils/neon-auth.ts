@@ -38,7 +38,7 @@ function mergeCookieHeader(current: string, responseCookies: string[]): string {
     if (name) cookies.set(name, part.slice(separator + 1).trim())
   }
   for (const cookie of responseCookies) {
-    const pair = cookie.split(';', 1)[0]
+    const pair = cookie.split(';', 1)[0] || ''
     const separator = pair.indexOf('=')
     if (separator <= 0) continue
     const name = pair.slice(0, separator).trim()
@@ -76,7 +76,24 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
 
   const responseCookies = response.headers.getSetCookie?.() ?? []
   if (responseCookies.length) {
-    setHeader(event, 'set-cookie', responseCookies)
+    // Keep cookies from the sign-in response and any subsequent session refresh
+    // in the final browser response; a later Set-Cookie must not erase earlier ones.
+    const outgoing = new Map<string, string>(
+      (event.context.neonAuthResponseCookies as string[] | undefined || []).map((value) => {
+        const pair = value.split(';', 1)[0] || ''
+        const separator = pair.indexOf('=')
+        return [separator > 0 ? pair.slice(0, separator).trim() : value, value]
+      }),
+    )
+    for (const value of responseCookies) {
+      const pair = value.split(';', 1)[0] || ''
+      const separator = pair.indexOf('=')
+      const name = separator > 0 ? pair.slice(0, separator).trim() : ''
+      if (name) outgoing.set(name, value)
+    }
+    const combined = [...outgoing.values()]
+    event.context.neonAuthResponseCookies = combined
+    setHeader(event, 'set-cookie', combined)
     event.context.neonAuthCookie = mergeCookieHeader(cookie, responseCookies)
   }
   const authJwt = response.headers.get('set-auth-jwt')

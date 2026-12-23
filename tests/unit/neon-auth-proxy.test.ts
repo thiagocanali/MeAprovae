@@ -25,7 +25,7 @@ afterEach(() => {
 describe('Neon Managed Better Auth proxy', () => {
   it('forwards session cookie and trusted origin and returns upstream cookies without caching', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ user: { id: 'u-1', email: 'u@example.test' } }), {
-      headers: { 'content-type': 'application/json', 'set-cookie': 'better-auth.session_token=opaque; Path=/; HttpOnly; Secure; SameSite=Lax' },
+      headers: { 'content-type': 'application/json', 'set-cookie': 'better-auth.session_token=opaque; Path=/; HttpOnly; Secure; SameSite=Lax', 'set-auth-jwt': 'jwt.fixture' },
     }))
     vi.stubGlobal('fetch', fetchMock)
     const response = await request(eventHandler((event) => callNeonAuth(event, 'get-session')))
@@ -38,10 +38,10 @@ describe('Neon Managed Better Auth proxy', () => {
     expect(new Headers(init.headers).get('origin')).toBe('https://meaprovae.vercel.app')
   })
 
-  it('reads current session and obtains Data API JWT through managed Auth', async () => {
+  it('reads current session and obtains Data API JWT from the managed session response header', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ user: { id: 'u-1', email: 'u@example.test' } }), { headers: { 'content-type': 'application/json' } }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'jwt.fixture' }), { headers: { 'content-type': 'application/json' } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ user: { id: 'u-1', email: 'u@example.test' } }), { headers: { 'content-type': 'application/json', 'set-auth-jwt': 'jwt.fixture' } }))
     vi.stubGlobal('fetch', fetchMock)
     const app = createApp({ debug: false, onError: () => {} })
       .use(defineEventHandler(async (event) => ({ session: await getNeonSession(event), token: await getNeonJwt(event) })))
@@ -49,7 +49,7 @@ describe('Neon Managed Better Auth proxy', () => {
     expect(await response.json()).toEqual({ session: { user: { id: 'u-1', email: 'u@example.test' } }, token: 'jwt.fixture' })
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
       'https://auth.example.test/app/auth/get-session',
-      'https://auth.example.test/app/auth/token',
+      'https://auth.example.test/app/auth/get-session',
     ])
   })
 

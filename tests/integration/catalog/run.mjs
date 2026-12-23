@@ -201,9 +201,13 @@ const {readFileSync}=require('node:fs'),{resolve,dirname}=require('node:path'),{
         return res.end(JSON.stringify(user ? { token: decodeURIComponent(sessionToken) } : { message: 'Unauthenticated' }))
       }
       if (req.url === '/auth/get-session' && req.method === 'GET') {
-        const sessionToken = /(?:^|;\s*)test-session=([^;]+)/.exec(req.headers.cookie || '')?.[1]
-        const user = sessionToken ? identity(decodeURIComponent(sessionToken)) : null
-        res.writeHead(200, { 'content-type': 'application/json' })
+        const sessionToken = /(?:^|;\\s*)test-session=([^;]+)/.exec(req.headers.cookie || '')?.[1]
+        const decodedToken = sessionToken ? decodeURIComponent(sessionToken) : null
+        const user = decodedToken ? identity(decodedToken) : null
+        res.writeHead(200, {
+          'content-type': 'application/json',
+          ...(user && decodedToken ? { 'set-auth-jwt': decodedToken } : {}),
+        })
         return res.end(JSON.stringify(user ? { user } : null))
       }
       if (!req.url.startsWith('/rest/v1/')) {
