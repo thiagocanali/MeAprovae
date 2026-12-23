@@ -1,16 +1,20 @@
 -- Keep the legacy identity relation in the application schema.
--- Neon Managed Better Auth owns identities in neon_auth."user"; this private
--- projection preserves the Supabase-shaped columns used by app FKs and triggers.
+-- Neon Managed Better Auth owns credentials and sessions; this private projection
+-- stores only the profile fields required by existing FKs and RLS policies.
 create table if not exists public.auth_users (
-  id uuid primary key references neon_auth."user"(id) on delete cascade,
+  id uuid primary key,
   raw_user_meta_data jsonb not null default '{}'::jsonb
 );
 
 revoke all on public.auth_users from public, anonymous, authenticated;
 
--- PostgREST invokes this function with the authenticated user's JWT. It derives
--- the identity from auth.uid() instead of accepting a caller-supplied user ID.
-create or replace function public.sync_current_auth_user()
+-- The caller's signed JWT determines the identity. No caller-supplied user ID or
+-- privileged role is accepted; users can only synchronize their own profile.
+create or replace function public.sync_current_auth_user(
+  p_display_name text,
+  p_email text,
+  p_avatar_url text default null
+)
 returns void
 language plpgsql
 security definer
@@ -23,39 +27,23 @@ begin
     raise exception 'Authentication is required to synchronize the user profile';
   end if;
 
+  if p_email is null or pg_catalog.btrim(p_email) = '' then
+    raise exception 'A valid account email is required';
+  end if;
+
   insert into public.auth_users (id, raw_user_meta_data)
-  select
-    u.id,
+  values (
+    current_user_id,
     pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
-      'display_name', u.name,
-      'email', u.email,
-      'avatar_url', u.image,
-      'role', u.role
+      'display_name', coalesce(nullif(pg_catalog.btrim(p_display_name), ''), 'Estudante'),
+      'email', pg_catalog.lower(pg_catalog.btrim(p_email)),
+      'avatar_url', p_avatar_url
     ))
-  from neon_auth."user" u
-  where u.id = current_user_id
+  )
   on conflict (id) do update
     set raw_user_meta_data = excluded.raw_user_meta_data;
-
-  if not found then
-    raise exception 'Authenticated identity was not found';
-  end if;
 end;
 $$;
 
-revoke all on function public.sync_current_auth_user() from public, anonymous;
-grant execute on function public.sync_current_auth_user() to authenticated;
-
--- Backfill identities that existed before the application schema was applied.
-insert into public.auth_users (id, raw_user_meta_data)
-select
-  id,
-  pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
-    'display_name', name,
-    'email', email,
-    'avatar_url', image,
-    'role', role
-  ))
-from neon_auth."user"
-on conflict (id) do update
-  set raw_user_meta_data = excluded.raw_user_meta_data;
+revoke all on function public.sync_current_auth_user(text, text, text) from public, anonymous;
+grant execute on function public.sync_current_auth_user(text, text, text) to authenticated;
