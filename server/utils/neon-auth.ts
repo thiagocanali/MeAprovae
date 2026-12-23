@@ -71,12 +71,21 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
     const details = result && typeof result === 'object' ? result as Record<string, unknown> : {}
     const code = typeof details.code === 'string' ? details.code : ''
     const message = typeof details.message === 'string' ? details.message : ''
+    const upstreamError = typeof details.error === 'string'
+      ? details.error.slice(0, 180)
+      : details.error && typeof details.error === 'object'
+        ? Object.keys(details.error as Record<string, unknown>).slice(0, 8)
+        : undefined
     console.warn('[neon-auth] upstream request failed', {
       path,
       status: response.status,
       contentType,
       code: code || undefined,
       message: message.slice(0, 180) || undefined,
+      upstreamError,
+      origin: headers.get('Origin'),
+      forwardedHost: headers.get('x-forwarded-host'),
+      forwardedProto: headers.get('x-forwarded-proto'),
       bodyKeys: Object.keys(details).slice(0, 8),
     })
     const status = response.status >= 500 ? 503 : response.status
