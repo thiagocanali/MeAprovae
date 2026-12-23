@@ -5,7 +5,7 @@ import { isUuid } from '../../../../../shared/domain/common/uuid'
 interface SubjectAssignmentBody { subjectIds?: unknown }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const noticeId = getRouterParam(event, 'id')
   if (!isUuid(noticeId)) throw createError({ statusCode: 400, statusMessage: 'Identificador de edital inválido.' })
 
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Informe uma lista válida de até 100 disciplinas.' })
   }
 
-  const { data, error } = await supabase.rpc('set_notice_subjects', {
+  const { data, error } = await database.rpc('set_notice_subjects', {
     p_notice_id: noticeId,
     p_subject_ids: body.subjectIds,
   })

@@ -9,7 +9,7 @@ interface ContestBody {
 }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const body = (await readBody<ContestBody>(event)) ?? {}
   const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : ''
   const title = typeof body.title === 'string' ? body.title.trim() : ''
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Órgão e banca devem ter até 160 caracteres.' })
   }
 
-  const { data, error } = await supabase.from('study_contests').insert({
+  const { data, error } = await database.from('study_contests').insert({
     slug, title, organization: organization || null, exam_board: examBoard || null, status: 'draft',
   }).select('id, slug, title, organization, exam_board, status, created_at').single()
 

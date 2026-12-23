@@ -17,9 +17,9 @@ begin
       and rowsecurity is not true) then
     raise exception 'A catalog table has RLS disabled';
   end if;
-  if has_table_privilege('anon','public.exam_catalog_models','select')
-     or has_table_privilege('anon','public.exam_catalog_versions','select')
-     or has_table_privilege('anon','public.exam_catalog_items','select')
+  if has_table_privilege('anonymous','public.exam_catalog_models','select')
+     or has_table_privilege('anonymous','public.exam_catalog_versions','select')
+     or has_table_privilege('anonymous','public.exam_catalog_items','select')
      or has_table_privilege('authenticated','public.exam_catalog_models','insert')
      or has_table_privilege('authenticated','public.exam_catalog_versions','update')
      or has_table_privilege('authenticated','public.exam_catalog_items','delete') then
@@ -27,7 +27,7 @@ begin
   end if;
 end $$;
 
-insert into auth.users(id) values
+insert into public.auth_users(id) values
  ('aaaa9999-aaaa-4999-8999-aaaaaaaa9999'),
  ('bbbb9999-bbbb-4999-8999-bbbbbbbb9999');
 insert into public.platform_admins(user_id, role) values
@@ -88,7 +88,7 @@ begin
 end $$;
 reset role;
 
-set local role anon;
+set local role anonymous;
 do $$
 begin
   begin
@@ -103,7 +103,7 @@ rollback;
 
 -- Additional fixture transaction: integrity, review locking, full grants matrix.
 begin;
-insert into auth.users(id) values ('aaaa9999-aaaa-4999-8999-aaaaaaaa9999'),('bbbb9999-bbbb-4999-8999-bbbbbbbb9999'),('eeee9999-eeee-4999-8999-eeeeeeee9999');
+insert into public.auth_users(id) values ('aaaa9999-aaaa-4999-8999-aaaaaaaa9999'),('bbbb9999-bbbb-4999-8999-bbbbbbbb9999'),('eeee9999-eeee-4999-8999-eeeeeeee9999');
 insert into public.platform_admins(user_id,role) values('aaaa9999-aaaa-4999-8999-aaaaaaaa9999','editor'),('eeee9999-eeee-4999-8999-eeeeeeee9999','owner');
 insert into public.study_contests(id,slug,title) values('11009999-0000-4000-8000-000000000001','catalog-review-test','Catalog fixture');
 insert into public.study_notices(id,contest_id,title) values('11009999-0000-4000-8000-000000000002','11009999-0000-4000-8000-000000000001','Fixture notice');
@@ -118,12 +118,12 @@ insert into public.exam_catalog_versions(model_id,version,question_count,duratio
 
 do $$ declare m uuid:='cccc9999-cccc-4999-8999-cccccccc9999'; t text; r text; p text; begin
  foreach t in array array['exam_catalog_models','exam_catalog_versions','exam_catalog_items'] loop
-   foreach r in array array['anon','authenticated'] loop
+   foreach r in array array['anonymous','authenticated'] loop
      foreach p in array array['INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'] loop
        if has_table_privilege(r,'public.'||t,p) then raise exception 'Unexpected % grant on % for %',p,t,r; end if;
      end loop;
    end loop;
-   if has_table_privilege('anon','public.'||t,'SELECT') then raise exception 'Anon SELECT on %',t; end if;
+   if has_table_privilege('anonymous','public.'||t,'SELECT') then raise exception 'Anon SELECT on %',t; end if;
  end loop;
  if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='exam_catalog_private' and p.prosecdef and p.proname not in ('write_draft','review_context','record_review')) then raise exception 'Unexpected definer helper'; end if;
  begin update public.exam_catalog_versions set status='in_review' where model_id=m; raise exception 'Incomplete composition accepted'; exception when check_violation then null; end;

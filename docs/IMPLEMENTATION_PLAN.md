@@ -191,7 +191,7 @@ A migração 0012 está na branch `fix/lock-question-history`; ainda não foi in
 - [x] CI do PR #12 aprovado em typecheck, testes unitários e build de produção.
 - [x] Check `Supabase Preview` associado ao commit integrado concluído com sucesso.
 - [ ] Confirmar no dashboard Supabase a branch/ambiente alvo e a aplicação efetiva das migrações 0001–0012.
-- [ ] Configurar `NUXT_SUPABASE_URL` e `NUXT_SUPABASE_ANON_KEY` em Development, Preview e Production na Vercel.
+- [x] Migrar configuração runtime para Neon Managed Better Auth e Neon Data API; homologar variáveis por ambiente conforme [DEPLOYMENT.md](DEPLOYMENT.md).
 - [ ] Validar RLS, RPCs, idempotência, concorrência e fluxos de estudante/editor em banco real.
 - [ ] Revalidar deployment Vercel após liberação do limite diário; o deploy do commit integrado foi recusado por `api-deployments-free-per-day`.
 

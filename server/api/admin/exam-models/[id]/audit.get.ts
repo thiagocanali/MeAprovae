@@ -6,7 +6,7 @@ import {
 } from '../../../../utils/exam-catalog-editorial'
 import { parseQuestionPagination } from '../../../../../shared/domain/questions/pagination'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id } = catalogParams(event)
   const query = getQuery(event)
   const page = parseQuestionPagination(query.page, query.pageSize)
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
     Object.keys(query).some((key) => !['page', 'pageSize'].includes(key))
   )
     throw createError({ statusCode: 400, statusMessage: 'Paginação inválida.' })
-  const { data, count, error } = await supabase
+  const { data, count, error } = await database
     .from('editorial_audit_log')
     .select(
       'id,actor_id,action,table_name,record_id,old_data,new_data,occurred_at',

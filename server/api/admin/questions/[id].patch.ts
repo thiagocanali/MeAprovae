@@ -8,7 +8,7 @@ interface Body { noticeId?: unknown; subjectId?: unknown; topicId?: unknown; dif
 const text=(value:unknown)=>typeof value==='string'?value.trim():''
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const id = getRouterParam(event, 'id')
   if (!isUuid(id)) throw createError({ statusCode: 400, statusMessage: 'Questão inválida.' })
   const body = (await readBody<Body>(event)) ?? {}
@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
   }
   if(!Object.keys(updates).length && explanation===undefined) throw createError({statusCode:400,statusMessage:'Nenhuma alteração informada.'})
 
-  const { data, error } = await supabase.rpc('update_editorial_question', {
+  const { data, error } = await database.rpc('update_editorial_question', {
     p_question_id: id,
     p_fields: updates,
     p_explanation: explanation ?? null,

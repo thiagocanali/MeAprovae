@@ -66,11 +66,11 @@ try {
       t,
     )
   sql(readFileSync('tests/integration/bootstrap.sql'))
-  for (const f of readdirSync('supabase/migrations')
+  for (const f of readdirSync('database/migrations')
     .filter((p) => p.endsWith('.sql'))
     .sort())
-    sql(readFileSync('supabase/migrations/' + f))
-  sql(`insert into auth.users(id) values(md5('volume-editor')::uuid);insert into public.platform_admins(user_id,role) values(md5('volume-editor')::uuid,'editor');
+    sql(readFileSync('database/migrations/' + f))
+  sql(`insert into public.auth_users(id) values(md5('volume-editor')::uuid);insert into public.platform_admins(user_id,role) values(md5('volume-editor')::uuid,'editor');
 insert into public.study_contests(id,slug,title) values(md5('volume-contest')::uuid,'volume-synthetic','Volume synthetic only');
 insert into public.study_notices(id,contest_id,title) values(md5('volume-notice')::uuid,md5('volume-contest')::uuid,'Volume notice');
 insert into public.study_subjects(id,name) select md5('volume-subject-'||n)::uuid,'Volume subject '||n from generate_series(1,4) n;

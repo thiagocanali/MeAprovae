@@ -7,7 +7,7 @@ import {
 } from '../../../../../utils/exam-catalog-editorial'
 import { parseCatalogClone } from '../../../../../../shared/domain/questions/exam-catalog-editorial'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id } = catalogParams(event)
   const body = parseCatalogClone(await catalogBody(event))
   if (!body)
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
       statusCode: 400,
       statusMessage: 'Origem ou número de versão inválidos.',
     })
-  const { data, error } = await supabase.rpc('write_exam_catalog_draft', {
+  const { data, error } = await database.rpc('write_exam_catalog_draft', {
     p_action: 'clone',
     p_model_id: id,
     p_version: body.version,

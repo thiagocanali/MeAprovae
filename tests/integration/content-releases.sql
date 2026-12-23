@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222');
+insert into public.auth_users(id) values ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222');
 insert into public.platform_admins(user_id,role) values('11111111-1111-4111-8111-111111111111','editor');
 insert into public.study_contests(id,slug,title) values('33333333-3333-4333-8333-333333333333','content-test','Content test');
 insert into public.study_notices(id,contest_id,title) values('44444444-4444-4444-8444-444444444444','33333333-3333-4333-8333-333333333333','Original content');
@@ -53,7 +53,7 @@ do $$ begin
  begin perform public.install_original_question_release(null,null,null,null,null);raise exception 'Browser editor can install repository releases';exception when insufficient_privilege then null;end;
 end $$;
 reset role;
-set local role anon;
+set local role anonymous;
 do $$ begin
  begin perform public.install_original_question_release(null,null,null,null,null);raise exception 'Anonymous install';exception when insufficient_privilege then null;end;
 end $$;

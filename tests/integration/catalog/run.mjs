@@ -13,7 +13,6 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createServerClient } from '@supabase/ssr'
 import { runFlow } from './flow.mjs'
 const artifact = mkdtempSync(join(tmpdir(), 'meaprovae-catalog-integration-'))
 const reserve = createServer()
@@ -174,7 +173,7 @@ const {readFileSync}=require('node:fs'),{resolve,dirname}=require('node:path'),{
     '-e',
     `PGRST_DB_URI=postgres://postgres:${password}@127.0.0.1:5432/postgres`,
     '-e',
-    'PGRST_DB_ANON_ROLE=anon',
+    'PGRST_DB_ANON_ROLE=anonymous',
     '-e',
     'PGRST_JWT_SECRET=' + secret,
     '-e',
@@ -195,14 +194,17 @@ const {readFileSync}=require('node:fs'),{resolve,dirname}=require('node:path'),{
   }
   gateway = createServer(async (req, res) => {
     try {
-      if (req.url === '/auth/v1/user' && req.method === 'GET') {
-        const user = identity(
-          (req.headers.authorization || '').replace(/^Bearer /, ''),
-        )
+      if (req.url === '/auth/token' && req.method === 'GET') {
+        const sessionToken = /(?:^|;\s*)test-session=([^;]+)/.exec(req.headers.cookie || '')?.[1]
+        const user = sessionToken ? identity(decodeURIComponent(sessionToken)) : null
         res.writeHead(user ? 200 : 401, { 'content-type': 'application/json' })
-        return res.end(
-          JSON.stringify(user || { msg: 'Invalid synthetic identity' }),
-        )
+        return res.end(JSON.stringify(user ? { token: decodeURIComponent(sessionToken) } : { message: 'Unauthenticated' }))
+      }
+      if (req.url === '/auth/get-session' && req.method === 'GET') {
+        const sessionToken = /(?:^|;\s*)test-session=([^;]+)/.exec(req.headers.cookie || '')?.[1]
+        const user = sessionToken ? identity(decodeURIComponent(sessionToken)) : null
+        res.writeHead(200, { 'content-type': 'application/json' })
+        return res.end(JSON.stringify(user ? { user } : null))
       }
       if (!req.url.startsWith('/rest/v1/')) {
         res.writeHead(404)
@@ -235,24 +237,10 @@ const {readFileSync}=require('node:fs'),{resolve,dirname}=require('node:path'),{
   })
   await new Promise((r) => gateway.listen(0, '127.0.0.1', r))
   const gatewayUrl = 'http://127.0.0.1:' + gateway.address().port
-  // Cookie creation uses the actual SSR library, not hand-written app auth shortcuts.
+  // Synthetic identity cookies are accepted only by this isolated gateway fixture.
   const cookies = []
   for (const sub of users) {
-    let jar = []
-    const client = createServerClient(gatewayUrl, 'fixture-anon-key', {
-      cookies: {
-        getAll: () => jar,
-        setAll: (values) => {
-          jar = values
-        },
-      },
-    })
-    const result = await client.auth.setSession({
-      access_token: jwt(sub),
-      refresh_token: 'fixture-no-refresh',
-    })
-    if (result.error) throw Error('Synthetic session rejected')
-    cookies.push(jar.map((c) => ({ name: c.name, value: c.value, url: base })))
+    cookies.push([{ name: 'test-session', value: jwt(sub), url: base }])
   }
   const appLog = openSync(join(artifact, 'nuxt.log'), 'w')
   app = spawn(
@@ -268,10 +256,9 @@ const {readFileSync}=require('node:fs'),{resolve,dirname}=require('node:path'),{
     {
       env: {
         ...process.env,
-        SUPABASE_URL: gatewayUrl,
-        SUPABASE_ANON_KEY: 'fixture-anon-key',
-        NUXT_SUPABASE_URL: gatewayUrl,
-        NUXT_SUPABASE_ANON_KEY: 'fixture-anon-key',
+        NEON_AUTH_BASE_URL: gatewayUrl + '/auth',
+        NEON_DATA_API_URL: gatewayUrl + '/rest/v1',
+        AUTH_REDIRECT_ORIGIN: base,
       },
       stdio: ['ignore', appLog, appLog],
     },

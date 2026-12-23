@@ -3,7 +3,7 @@ import { requirePlatformEditor } from '../../../utils/admin'
 import { isUuid } from '../../../../shared/domain/common/uuid'
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const query = getQuery(event)
   const contestId = typeof query.contestId === 'string' ? query.contestId : ''
 
@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Identificador de concurso inválido.' })
   }
 
-  let request = supabase.from('study_positions')
+  let request = database.from('study_positions')
     .select('id, contest_id, title, education_level, area, status, created_at')
     .order('title', { ascending: true })
     .limit(500)

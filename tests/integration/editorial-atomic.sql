@@ -1,7 +1,7 @@
 -- Disposable loopback PostgreSQL only. Every fixture is rolled back.
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id) values
+insert into public.auth_users(id) values
  ('11111111-1111-4111-8111-111111111111'),
  ('22222222-2222-4222-8222-222222222222'),
  ('99999999-9999-4999-8999-999999999999');
@@ -26,11 +26,11 @@ do $$ begin
  if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
    where n.nspname='public' and p.proname in ('create_editorial_question','update_editorial_question') and p.prosecdef)
  then raise exception 'Editorial RPC must be invoker'; end if;
- if has_function_privilege('anon','public.create_editorial_question(jsonb,text)','execute')
- or has_function_privilege('anon','public.update_editorial_question(uuid,jsonb,text,boolean)','execute')
+ if has_function_privilege('anonymous','public.create_editorial_question(jsonb,text)','execute')
+ or has_function_privilege('anonymous','public.update_editorial_question(uuid,jsonb,text,boolean)','execute')
  then raise exception 'Anonymous RPC exposure'; end if;
 end $$;
-set local role anon;
+set local role anonymous;
 do $$ begin
  begin perform public.create_editorial_question('{}'); raise exception 'Anon create allowed';
  exception when insufficient_privilege then null; end;

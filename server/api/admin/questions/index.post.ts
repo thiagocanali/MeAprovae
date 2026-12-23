@@ -20,7 +20,7 @@ interface Body {
 function text(value: unknown) { return typeof value === 'string' ? value.trim() : '' }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const body = (await readBody<Body>(event)) ?? {}
   const noticeId = text(body.noticeId)
   const subjectId = text(body.subjectId)
@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
   if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) throw createError({ statusCode: 400, statusMessage: 'A fonte deve usar HTTP ou HTTPS.' })
   if (sourceYear !== null && (!Number.isInteger(sourceYear) || sourceYear < 1900 || sourceYear > 2200)) throw createError({ statusCode: 400, statusMessage: 'Ano da fonte inválido.' })
 
-  const { data, error } = await supabase.rpc('create_editorial_question', {
+  const { data, error } = await database.rpc('create_editorial_question', {
     p_fields: {
       notice_id: noticeId,
       subject_id: subjectId,

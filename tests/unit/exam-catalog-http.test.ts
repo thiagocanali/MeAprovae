@@ -26,8 +26,8 @@ const fixture = vi.hoisted(() => ({
   rpc: vi.fn(),
   from: vi.fn(),
 }))
-vi.mock('../../server/utils/supabase', () => ({
-  createSupabaseServerClient: () => ({ rpc: fixture.rpc, from: fixture.from }),
+vi.mock('../../server/utils/neon-data', () => ({
+  createNeonDataClient: () => ({ rpc: fixture.rpc, from: fixture.from }),
   getAuthenticatedUser: async () => fixture.user,
 }))
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'

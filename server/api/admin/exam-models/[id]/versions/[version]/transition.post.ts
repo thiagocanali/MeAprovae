@@ -7,7 +7,7 @@ import {
 } from '../../../../../../utils/exam-catalog-editorial'
 import { parseCatalogTransition } from '../../../../../../../shared/domain/questions/exam-catalog-editorial'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id, version } = catalogParams(event, true)
   const body = parseCatalogTransition(await catalogBody(event))
   if (!body)
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
       statusCode: 400,
       statusMessage: 'Transição de rascunho inválida.',
     })
-  const { data, error } = await supabase.rpc('write_exam_catalog_draft', {
+  const { data, error } = await database.rpc('write_exam_catalog_draft', {
     p_action: body.action,
     p_model_id: id,
     p_version: version,

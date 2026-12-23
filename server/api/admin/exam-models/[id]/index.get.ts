@@ -4,15 +4,15 @@ import {
   catalogParams,
 } from '../../../../utils/exam-catalog-editorial'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id } = catalogParams(event)
-  const { data: model, error } = await supabase
+  const { data: model, error } = await database
     .from('exam_catalog_models')
     .select('id,title,description,kind,created_at')
     .eq('id', id)
     .single()
   if (error || !model) throw catalogError(error)
-  const { data: versions, error: versionsError } = await supabase
+  const { data: versions, error: versionsError } = await database
     .from('exam_catalog_versions')
     .select(
       'version,title,description,kind,status,question_count,duration_minutes,edit_revision,based_on_version,based_on_revision,created_at',

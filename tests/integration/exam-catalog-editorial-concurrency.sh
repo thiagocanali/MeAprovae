@@ -4,7 +4,7 @@ case "${PGHOST:-127.0.0.1}" in 127.0.0.1|localhost) ;; *) exit 1 ;; esac
 if [[ -n "${PGSERVICE:-}" || -n "${PGSERVICEFILE:-}" || "${PGHOSTADDR:-127.0.0.1}" != "127.0.0.1" || ! "${PGDATABASE:-postgres}" =~ ^[a-zA-Z0-9_-]+$ ]]; then exit 1; fi
 # Fresh disposable fixtures. No hosted identities, no publication.
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
-insert into auth.users(id) values('c0330000-0000-4000-8000-000000000001');
+insert into public.auth_users(id) values('c0330000-0000-4000-8000-000000000001');
 insert into public.platform_admins(user_id,role) values('c0330000-0000-4000-8000-000000000001','editor');
 set role authenticated;
 select set_config('request.jwt.claim.sub','c0330000-0000-4000-8000-000000000001',false);
@@ -50,7 +50,7 @@ do $$ begin
 end $$;
 reset role;
 delete from public.exam_catalog_models where id='c0330000-0000-4000-8000-000000000002';
-delete from auth.users where id='c0330000-0000-4000-8000-000000000001';
+delete from public.auth_users where id='c0330000-0000-4000-8000-000000000001';
 commit;
 SQL
 echo 'PASS: concurrent RPC serializes writes and stale revision cannot overwrite committed data'

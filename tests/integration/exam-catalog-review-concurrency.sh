@@ -4,7 +4,7 @@ case "${PGHOST:-127.0.0.1}" in 127.0.0.1|localhost) ;; *) exit 1 ;; esac
 if [[ -n "${PGSERVICE:-}" || -n "${PGSERVICEFILE:-}" || "${PGHOSTADDR:-127.0.0.1}" != "127.0.0.1" || ! "${PGDATABASE:-postgres}" =~ ^[a-zA-Z0-9_-]+$ ]];then exit 1;fi
 # Synthetic declarations exist only in the disposable database, never in production.
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
-insert into auth.users(id) values('f0550000-0000-4000-8000-000000000001'),('f0550000-0000-4000-8000-000000000002');
+insert into public.auth_users(id) values('f0550000-0000-4000-8000-000000000001'),('f0550000-0000-4000-8000-000000000002');
 insert into public.platform_admins(user_id,role) values('f0550000-0000-4000-8000-000000000001','editor'),('f0550000-0000-4000-8000-000000000002','editor');
 insert into public.study_contests(id,slug,title) values('f0550000-0000-4000-8000-000000000003','review-lock-fixture','Review lock fixture');
 insert into public.study_notices(id,contest_id,title) values('f0550000-0000-4000-8000-000000000004','f0550000-0000-4000-8000-000000000003','Review lock notice');

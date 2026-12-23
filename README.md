@@ -20,7 +20,7 @@ Ajudar cada estudante a entender **o que estudar, o que revisar, onde está erra
 
 ## Aplicação
 
-A aplicação está sendo evoluída em **Nuxt 4 + Vue 3 + TypeScript**, com CSS próprio. A `main` contém a fundação de autenticação Supabase SSR, catálogo e motor de questões, progresso, favoritos, revisão, área administrativa e suporte de código à dificuldade revisada (PR #33 integrada). A divergência de schema identificada em 08/11/2026 foi corrigida em 11/11/2026 com a aplicação da migration 0016. O campo `difficulty_reviewed` está disponível; isso não significa que as questões já tenham sido revisadas editorialmente.
+A aplicação usa **Nuxt 4 + Vue 3 + TypeScript**. Backend: Neon PostgreSQL, Neon Managed Better Auth e Neon Data API/PostgREST acessados no servidor. O código inclui catálogo e motor de questões, progresso, favoritos, revisão e área administrativa. A migration `0016` fornece o campo de dificuldade revisada; isso não significa que questões tenham sido revisadas editorialmente.
 
 - Site: https://meaprovae.vercel.app
 - Repositório: https://github.com/thiagocanali/MeAprovae
@@ -44,7 +44,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-No PowerShell, `Copy-Item .env.example .env` também pode ser usado. Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` somente com recursos autorizados de desenvolvimento para os fluxos de autenticação e dados. Instalar dependências não provisiona o banco; consulte [DEPLOYMENT.md](docs/DEPLOYMENT.md) antes de migrations ou configuração hospedada.
+No PowerShell, `Copy-Item .env.example .env` também pode ser usado. Configure `NEON_AUTH_BASE_URL`, `NEON_DATA_API_URL` e `AUTH_REDIRECT_ORIGIN` para o branch Neon autorizado; `DATABASE_URL` é usada pelo runner de migrations. Consulte [DEPLOYMENT.md](docs/DEPLOYMENT.md) antes de configurar Vercel ou aplicar migrations.
 
 ```sh
 pnpm typecheck
@@ -65,7 +65,7 @@ Os testes unitários não substituem testes SQL nem homologação com Auth hospe
 | [Arquitetura](docs/ARCHITECTURE.md) | Diretrizes e decisões técnicas |
 | [Modelo de dados](docs/DATA_MODEL.md) | Entidades e relacionamentos conceituais |
 | [Plano de implementação](docs/IMPLEMENTATION_PLAN.md) | Ordem sugerida de construção do MVP |
-| [Deploy](docs/DEPLOYMENT.md) | Ambientes, Vercel e variáveis |
+| [Deploy](docs/DEPLOYMENT.md) | Neon, migrations, ambientes e variáveis |
 | [UX/UI](docs/UX_UI.md) | Navegação, experiência e identidade |
 | [Aprendizagem](docs/LEARNING_EXPERIENCE.md) | Princípios pedagógicos e revisão |
 | [Gamificação](docs/GAMIFICATION.md) | XP, níveis, conquistas e rankings |
@@ -80,9 +80,9 @@ Os testes unitários não substituem testes SQL nem homologação com Auth hospe
 
 ## Status atual
 
-**Fase:** núcleo de estudos em validação integrada. A aplicação contém autenticação Supabase SSR, catálogo, resolução e histórico de tentativas, favoritos, revisão, painel de desempenho e administração editorial com importação em lote. A divergência da coluna `difficulty_reviewed` foi corrigida em 11/11/2026; a migration 0016 foi aplicada e verificada no Supabase.
+**Fase:** migração do backend para Neon em homologação. A aplicação contém cadastro/login Better Auth, catálogo, tentativas, favoritos, revisão, desempenho e administração editorial com importação em lote. A migration 0016 de dificuldade revisada foi portada e verificada na suíte PostgreSQL descartável.
 
-Os simulados em modo estudo passam a ter sessão persistida, retomada sem renovar o prazo, histórico e resultado privado. Prazo e correção são controlados no banco. A verificação local percorreu navegador, cookies, APIs, PostgREST/JWT e PostgreSQL reais, com um adaptador apenas para o serviço Auth. Isso não substitui validação com o Supabase Auth hospedado. Veja [simulados persistidos](docs/EXAM_SESSIONS.md) e [evidências da entrega](docs/EXAM_SESSION_DELIVERY_2026-11-11.md).
+Os simulados em modo estudo têm sessão persistida, retomada sem renovar o prazo, histórico e resultado privado. Prazo e correção são controlados no banco. A integração descartável percorre navegador, cookies, APIs, PostgREST/JWT e PostgreSQL com um fixture local exclusivo de identidade. Isso não substitui validação com Neon Managed Better Auth hospedado. Veja [simulados persistidos](docs/EXAM_SESSIONS.md) e [evidências da entrega](docs/EXAM_SESSION_DELIVERY_2026-11-11.md).
 
 O [painel de desempenho](docs/PERFORMANCE_OVERVIEW.md) oferece 7/30/90 dias, fusos São Paulo/UTC, agregações exatas de tentativas e gráficos de resultados dos simulados.
 

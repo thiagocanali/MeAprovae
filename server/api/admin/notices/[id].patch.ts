@@ -18,7 +18,7 @@ function validDate(value: string) {
 }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const id = getRouterParam(event, 'id')
   if (!isUuid(id)) throw createError({ statusCode: 400, statusMessage: 'Identificador de edital inválido.' })
   const body = (await readBody<NoticeUpdateBody>(event)) ?? {}
@@ -66,7 +66,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (!Object.keys(updates).length) throw createError({ statusCode: 400, statusMessage: 'Nenhuma alteração informada.' })
-  const { data, error } = await supabase.from('study_notices').update(updates).eq('id', id)
+  const { data, error } = await database.from('study_notices').update(updates).eq('id', id)
     .select('id, contest_id, title, version, publication_date, source_url, status, created_at').maybeSingle()
 
   if (error?.code === '23505') throw createError({ statusCode: 409, statusMessage: 'Já existe um edital com esta versão para o concurso.' })

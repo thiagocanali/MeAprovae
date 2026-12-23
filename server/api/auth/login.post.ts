@@ -1,6 +1,5 @@
 import { createError, readBody } from 'h3'
-import { createSupabaseServerClient } from '../../utils/supabase'
-import { classifyAuthProviderFailure } from '../../utils/auth-provider-error'
+import { callNeonAuth } from '../../utils/neon-auth'
 import { isValidPassword, normalizeEmail } from '../../../shared/domain/auth/validation'
 
 interface LoginBody {
@@ -17,22 +16,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Informe e-mail e senha válidos.' })
   }
 
-  const supabase = createSupabaseServerClient(event)
-  let result
-
-  try {
-    result = await supabase.auth.signInWithPassword({ email, password })
-  } catch (error) {
-    throw createError(classifyAuthProviderFailure(error, 'login'))
-  }
-
-  if (result.error) {
-    throw createError(classifyAuthProviderFailure(result.error, 'login'))
-  }
-
-  if (!result.data.user) {
+  const result = await callNeonAuth<{ user?: { id: string; email: string } }>(event, 'sign-in/email', { email, password })
+  if (!result.user) {
     throw createError({ statusCode: 401, statusMessage: 'E-mail ou senha inválidos.' })
   }
 
-  return { user: { id: result.data.user.id, email: result.data.user.email } }
+  return { user: { id: result.user.id, email: result.user.email } }
 })

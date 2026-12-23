@@ -1,39 +1,38 @@
 # Deploy e ambientes
 
-## Implementação e produção atuais
+## Backend Neon
 
-Nuxt 4, Vue 3, TypeScript e Supabase SSR/PostgreSQL. Produção: https://meaprovae.vercel.app; repositório: https://github.com/thiagocanali/MeAprovae. O vínculo Git/Vercel foi confirmado por metadados do deployment. A `main` em `1751c05` estava READY na auditoria de 26/11/2026; consultar [diagnóstico atual](MASTER_PLAN_AUDIT_2026-11-26.md) e PRs para resultados posteriores.
+O runtime usa Neon Managed Better Auth para cadastro, login, sessão e recuperação de senha. As APIs de dados usam o Neon Data API/PostgREST com JWT da sessão, sempre no servidor Nuxt. O driver `pg` fica reservado ao runner de migrations. Nenhum componente Vue recebe credenciais.
 
-Cadastro, login, questões, histórico, desempenho, simulados persistidos e editorial já têm implementação. A homologação integral de Auth com e-mail e duas contas permanece na #57. O antigo spike Drizzle/Neon não descreve o runtime atual e não autoriza migração.
+Configure na Vercel, separadamente para Development, Preview e Production:
 
-## Build e CI
-
-CI usa Node 22, pnpm 9.15.9 com `pnpm install --frozen-lockfile`, typecheck, Vitest, verificadores editoriais, dois builds com `NITRO_PRESET=vercel` e PostgreSQL 17 descartável. O preset gera `.vercel/output`; não substituir por `.output/public`. Preservar a configuração existente do projeto na Vercel; não disparar deploy manual nem alterar install/build settings neste ciclo.
-
-O Git dispara o deploy após integração autorizada. CI verde não libera Auth, grants ou migrations sem homologação. Confirmar estado READY e SHA correto; verificar health 200, acesso público e 401 sem sessão em API protegida, sem imprimir headers/tokens ou interpretar isso como teste autenticado.
-
-## Configuração privada
-
-| Nome | Uso real |
+| Variável | Uso |
 | --- | --- |
-| `SUPABASE_URL` | URL do projeto Supabase, configuração do servidor |
-| `SUPABASE_ANON_KEY` | Cliente SSR em nome do usuário; RLS continua obrigatória |
-| `AUTH_REDIRECT_ORIGIN` | **Proposta da PR #66**, origem canônica para links; gate abaixo |
-| `NODE_ENV` | Gerenciado pela plataforma |
+| `NEON_AUTH_BASE_URL` | Endpoint Better Auth do branch Neon correspondente |
+| `NEON_DATA_API_URL` | URL base `/rest/v1` do Data API do mesmo branch |
+| `AUTH_REDIRECT_ORIGIN` | Origem HTTPS exata do app autorizada no Neon Auth |
+| `DATABASE_URL` | Connection string TLS do branch Neon; usada pelo runner de migrations, não por rotas web |
 
-Referências: [template sem valores](../.env.example) e [ambiente](../ENVIRONMENT.md). O app não usa DATABASE_URL/Drizzle nem service_role nas APIs pessoais. Credenciais provisionadas pela integração não são autorização para usá-las. Nunca versionar segredos ou URLs com tokens. A consulta de presença/escopo deve usar metadados sem descriptografar valores.
+Não reutilize endpoints de um branch de validação em Production. O `.env.example` contém somente campos vazios. `DATABASE_URL` não deve ser exposta como variável pública `NUXT_PUBLIC_*`.
 
-## Gate obrigatório da PR #66 — manter draft
+## Migrations
 
-- `AUTH_REDIRECT_ORIGIN` estava ausente em production/preview/development na auditoria. Não integrar esta PR nessa condição: cadastro/recuperação falham com 503 no código proposto.
-- Definir a origem HTTPS controlada de cada ambiente autorizado e conferir callbacks exatos na allowlist Supabase. Não inferir origem de Host/x-forwarded-host; não compartilhar credenciais produtivas para testar previews.
-- Apenas no desenvolvimento local, HTTP localhost/127.0.0.1 é permitido. Configurações com credenciais, caminhos, query ou fragmento são rejeitadas.
-- Validar cadastro/confirmação e recuperação/redefinição com duas contas e caixas de e-mail controladas em homologação apropriada. Incluir links expirados/reutilizados, atualização de página, logout, expiração, API/IDs alheios e estudante/editor. Não criar contas de terceiros nem fixtures em produção.
-- Identificar commit e deployment nos resultados, conservar tokens/cookies/links e dados pessoais fora de logs/capturas. Testes H3 com Auth sintético e banco descartável não substituem esse gate.
-- Mudanças sensíveis requerem revisão, homologação e aprovação específica de integração. PR #71 tem seu próprio gate de schema/RLS e não é liberada por esta validação.
+As migrations versionadas ficam em `database/migrations`. O comando de inspeção conecta e mostra pendências, sem alterar o banco:
 
-## Cache, sessão e reversão proposta
+```sh
+pnpm db:migrate
+```
 
-Respostas pessoais/Auth/SSR recebem private/no-store; o bridge aplica headers de cache junto aos cookies emitidos pelo SDK. Não habilitar ISR/cache compartilhado nessas rotas. `getUser()` valida identidade no servidor, autorização editorial consulta atribuições no banco. Logout pede scope local; a revogação efetiva de tokens deve ser comprovada na homologação, não presumida pelo retorno 200.
+Para aplicar, configure `DATABASE_URL` para o branch não produtivo correto e declare o nome explicitamente:
 
-Para reverter o código, reverter o commit de aplicação e aguardar deploy Git normal. Não fazer DROP nem revogar grants em lote. Se a versão anterior à origem canônica for usada, reabre o risco de Host: tratar rollback como contingência, registrar impacto e restringir envios de e-mail até correção. Não remover ou trocar secrets automaticamente.
+```sh
+pnpm db:migrate:apply -- --branch meaprovae-neon-migration-validation
+```
+
+O runner usa advisory lock, transação e checksum por arquivo. Ele bloqueia nomes `main`/`production` e exige `--branch` em URLs Neon. Esse bloqueio é uma salvaguarda, não uma prova criptográfica da identidade do branch: confira o endpoint no console Neon antes de rodar. Nunca execute com uma URL de produção sem homologação específica. As migrations não removem nem truncam tabelas.
+
+## Homologação e reversão
+
+Antes de liberar tráfego, confira cadastro, login, sessão, logout, recuperação por e-mail, rotas protegidas e autorização editorial em Preview com domínio permitido pelo Neon. Testes com Auth local não provam entrega real de e-mail. Não registre tokens ou cookies.
+
+O código pode ser revertido por commit/deploy Git. As migrations são aditivas e não têm rollback automático: reverta por uma migration corretiva revisada, sem `DROP`, `TRUNCATE` ou edição de histórico. Não aplique migrations em produção até validar schema, grants, RLS e fluxo Auth no branch de homologação.

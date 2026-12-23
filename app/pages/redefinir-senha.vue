@@ -12,6 +12,7 @@ const showConfirmPassword = ref(false)
 const pending = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
+const route = useRoute()
 
 async function submit() {
   errorMessage.value = ''
@@ -25,7 +26,7 @@ async function submit() {
   try {
     await $fetch('/api/auth/update-password', {
       method: 'POST',
-      body: { password: password.value },
+      body: { password: password.value, token: route.query.token },
     })
     successMessage.value = 'Senha atualizada. Você já pode continuar seus estudos.'
     password.value = ''

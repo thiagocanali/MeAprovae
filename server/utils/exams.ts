@@ -1,10 +1,10 @@
 import { createError, type H3Event } from 'h3'
-import { createSupabaseServerClient, getAuthenticatedUser } from './supabase'
+import { createNeonDataClient, getAuthenticatedUser } from './neon-data'
 import type { ExamSession } from '../../shared/domain/questions/exam-session'
 
 export async function examClient(event: H3Event) {
   if (!await getAuthenticatedUser(event)) throw createError({ statusCode: 401, statusMessage: 'Entre para acessar seus simulados.' })
-  return createSupabaseServerClient(event)
+  return createNeonDataClient(event)
 }
 export async function examRpc(event: H3Event, name: string, args: Record<string, unknown>): Promise<{ session: ExamSession }> {
   const client = await examClient(event)

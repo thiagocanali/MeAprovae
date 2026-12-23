@@ -30,7 +30,7 @@ function validSource(value: unknown): string | null | undefined {
 }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const body = (await readBody<NoticeBody>(event)) ?? {}
   const contestId = typeof body.contestId === 'string' ? body.contestId : ''
   const title = typeof body.title === 'string' ? body.title.trim() : ''
@@ -44,7 +44,7 @@ export default defineEventHandler(async (event) => {
   if (publicationDate && !validDate(publicationDate)) throw createError({ statusCode: 400, statusMessage: 'Data de publicação inválida.' })
   if (sourceUrl === undefined) throw createError({ statusCode: 400, statusMessage: 'Informe uma URL HTTP ou HTTPS válida para a fonte.' })
 
-  const { data, error } = await supabase.from('study_notices').insert({
+  const { data, error } = await database.from('study_notices').insert({
     contest_id: contestId,
     title,
     version,

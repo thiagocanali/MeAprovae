@@ -1,5 +1,5 @@
 import { createError, readBody } from 'h3'
-import { createSupabaseServerClient, getAuthenticatedUser } from '../../utils/supabase'
+import { createNeonDataClient, getAuthenticatedUser } from '../../utils/neon-data'
 import { isUuid } from '../../../shared/domain/common/uuid'
 
 interface SubmitAttemptBody {
@@ -17,8 +17,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Dados da resposta inválidos.' })
   }
 
-  const supabase = createSupabaseServerClient(event)
-  const { data, error } = await supabase.rpc('submit_question_attempt', {
+  const database = createNeonDataClient(event)
+  const { data, error } = await database.rpc('submit_question_attempt', {
     p_question_id: body.questionId,
     p_option_id: body.optionId,
     p_idempotency_key: body.idempotencyKey,

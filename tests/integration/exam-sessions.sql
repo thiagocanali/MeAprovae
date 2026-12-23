@@ -1,7 +1,7 @@
 -- Disposable PostgreSQL after all migrations; no fixtures survive this test.
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222');
+insert into public.auth_users(id) values ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222');
 insert into public.study_contests(id, slug, title, status) values ('33333333-3333-4333-8333-333333333333', 'exam-test', 'Exam test', 'published');
 insert into public.study_notices(id, contest_id, title, status) values ('44444444-4444-4444-8444-444444444444', '33333333-3333-4333-8333-333333333333', 'Exam notice', 'draft');
 insert into public.study_subjects(id, name) values ('55555555-5555-4555-8555-555555555555', 'Exam subject');
@@ -108,7 +108,7 @@ do $$ declare v_session jsonb; v_option uuid; v_finished text; begin
   if (v_session->>'answeredCount')::integer <> 0 then raise exception 'Completed exam accepted answer'; end if;
 end $$;
 reset role;
-set local role anon;
+set local role anonymous;
 do $$ begin
   begin perform public.get_exam_session(gen_random_uuid()); raise exception 'Anonymous execute'; exception when insufficient_privilege then null; end;
 end $$;

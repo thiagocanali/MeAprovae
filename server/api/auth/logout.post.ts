@@ -1,13 +1,7 @@
-import { createError } from 'h3'
-import { createSupabaseServerClient } from '../../utils/supabase'
+import { callNeonAuth } from '../../utils/neon-auth'
 
 export default defineEventHandler(async (event) => {
-  const supabase = createSupabaseServerClient(event)
-  const { error } = await supabase.auth.signOut({ scope: 'local' })
-
-  if (error) {
-    throw createError({ statusCode: 500, statusMessage: 'Não foi possível encerrar a sessão.' })
-  }
+  await callNeonAuth(event, 'sign-out', {})
 
   return { success: true }
 })

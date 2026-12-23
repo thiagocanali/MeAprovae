@@ -1,5 +1,5 @@
 import { createError, getRouterParam, setHeader } from 'h3'
-import { createSupabaseServerClient, getAuthenticatedUser } from '../../../utils/supabase'
+import { createNeonDataClient, getAuthenticatedUser } from '../../../utils/neon-data'
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
@@ -11,8 +11,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Identificador de concurso inválido.' })
   }
 
-  const supabase = createSupabaseServerClient(event)
-  const { data: contest, error } = await supabase
+  const database = createNeonDataClient(event)
+  const { data: contest, error } = await database
     .from('study_contests')
     .select('id, slug, title, organization, exam_board, published_at, study_positions(id, title, education_level, area), study_notices(id, title, version, publication_date, source_url, study_notice_subjects(position, study_subjects(id, name)))')
     .eq('slug', slug)
@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
   if (error) throw createError({ statusCode: 503, statusMessage: 'Não foi possível carregar o concurso.' })
   if (!contest) throw createError({ statusCode: 404, statusMessage: 'Concurso não encontrado.' })
 
-  const { data: followed, error: followError } = await supabase
+  const { data: followed, error: followError } = await database
     .from('student_contests')
     .select('contest_id')
     .eq('user_id', user.id)

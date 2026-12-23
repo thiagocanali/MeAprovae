@@ -4,7 +4,7 @@ import { requirePlatformEditor } from '../../../utils/admin'
 interface SubjectBody { name?: unknown }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const body = (await readBody<SubjectBody>(event)) ?? {}
   const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : ''
 
@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'O nome da disciplina deve ter entre 2 e 100 caracteres.' })
   }
 
-  const { data, error } = await supabase.from('study_subjects')
+  const { data, error } = await database.from('study_subjects')
     .insert({ name })
     .select('id, name, created_at')
     .single()

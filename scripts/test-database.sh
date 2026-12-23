@@ -21,7 +21,7 @@ export PGHOST="${PGHOST:-127.0.0.1}"
 export PGUSER="${PGUSER:-postgres}"
 export PGDATABASE="${PGDATABASE:-postgres}"
 psql -X -v ON_ERROR_STOP=1 -f tests/integration/bootstrap.sql
-for migration in supabase/migrations/*.sql; do
+for migration in database/migrations/*.sql; do
   psql -X -v ON_ERROR_STOP=1 -f "$migration"
 done
 psql -X -v ON_ERROR_STOP=1 -f tests/integration/question-import.sql

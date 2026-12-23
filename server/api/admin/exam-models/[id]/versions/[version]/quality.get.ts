@@ -7,7 +7,7 @@ import {
 import { parseQuestionPagination } from '../../../../../../../shared/domain/questions/pagination'
 import { analyzeCatalogQuality } from '../../../../../../../shared/domain/questions/exam-catalog-quality'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event),
+  const { database } = await catalogEditor(event),
     { id, version } = catalogParams(event, true),
     query = getQuery(event),
     pagination = parseQuestionPagination(query.page, query.pageSize)
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     Object.keys(query).some((k) => !['page', 'pageSize'].includes(k))
   )
     throw createError({ statusCode: 400, statusMessage: 'Paginação inválida.' })
-  const { data, error } = await supabase.rpc('get_exam_catalog_quality', {
+  const { data, error } = await database.rpc('get_exam_catalog_quality', {
     p_model_id: id,
     p_version: version,
     p_page: pagination.page,

@@ -1,4 +1,4 @@
-import { getAuthenticatedUser } from '../../utils/supabase'
+import { getAuthenticatedUser } from '../../utils/neon-data'
 
 export default defineEventHandler(async (event) => {
   const user = await getAuthenticatedUser(event)
