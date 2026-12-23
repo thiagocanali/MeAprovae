@@ -34,13 +34,13 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
   const headers = new Headers({ Accept: 'application/json' })
   const cookie = getHeader(event, 'cookie')
   if (cookie) headers.set('Cookie', cookie)
-  // Send only the server-configured canonical origin; never forward an
-  // attacker-controlled browser Origin to the Auth provider.
-  headers.set('Origin', getAuthRedirectOrigin(event))
-  const host = getHeader(event, 'host')
-  if (host) headers.set('x-forwarded-host', host)
-  const forwardedProto = getHeader(event, 'x-forwarded-proto') || 'https'
-  headers.set('x-forwarded-proto', forwardedProto)
+  // Keep Origin and forwarded host aligned to the same server-configured
+  // canonical origin. Vercel's internal Host can differ from the public alias.
+  const canonicalOrigin = getAuthRedirectOrigin(event)
+  const canonicalUrl = new URL(canonicalOrigin)
+  headers.set('Origin', canonicalOrigin)
+  headers.set('x-forwarded-host', canonicalUrl.host)
+  headers.set('x-forwarded-proto', canonicalUrl.protocol.slice(0, -1))
   if (body) headers.set('Content-Type', 'application/json')
 
   const baseUrl = getAuthBaseUrl(event)
