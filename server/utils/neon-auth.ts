@@ -29,10 +29,32 @@ function getAuthBaseUrl(event: H3Event): string {
   }
 }
 
+function mergeCookieHeader(current: string, responseCookies: string[]): string {
+  const cookies = new Map<string, string>()
+  for (const part of current.split(';')) {
+    const separator = part.indexOf('=')
+    if (separator <= 0) continue
+    const name = part.slice(0, separator).trim()
+    if (name) cookies.set(name, part.slice(separator + 1).trim())
+  }
+  for (const cookie of responseCookies) {
+    const pair = cookie.split(';', 1)[0]
+    const separator = pair.indexOf('=')
+    if (separator <= 0) continue
+    const name = pair.slice(0, separator).trim()
+    const value = pair.slice(separator + 1).trim()
+    if (!name) continue
+    if (!value || /max-age=0/i.test(cookie)) cookies.delete(name)
+    else cookies.set(name, value)
+  }
+  return [...cookies].map(([name, value]) => name + '=' + value).join('; ')
+}
+
 export async function callNeonAuth<T>(event: H3Event, path: string, body?: Record<string, unknown>): Promise<T> {
   setHeader(event, 'Cache-Control', 'private, no-store')
   const headers = new Headers({ Accept: 'application/json' })
-  const cookie = getHeader(event, 'cookie')
+  const incomingCookie = getHeader(event, 'cookie') || ''
+  const cookie = event.context.neonAuthCookie || incomingCookie
   if (cookie) headers.set('Cookie', cookie)
   // The Auth API receives requests at its own hostname; only Origin should
   // identify the trusted application domain. Do not override Host forwarding.
@@ -42,7 +64,7 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
   const baseUrl = getAuthBaseUrl(event)
   let response: Response
   try {
-    response = await fetch(`${baseUrl}/${path.replace(/^\//, '')}`, {
+    response = await fetch(baseUrl + '/' + path.replace(/^\//, ''), {
       method: body ? 'POST' : 'GET',
       headers,
       body: body ? JSON.stringify(body) : undefined,
@@ -53,7 +75,12 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
   }
 
   const responseCookies = response.headers.getSetCookie?.() ?? []
-  if (responseCookies.length) setHeader(event, 'set-cookie', responseCookies)
+  if (responseCookies.length) {
+    setHeader(event, 'set-cookie', responseCookies)
+    event.context.neonAuthCookie = mergeCookieHeader(cookie, responseCookies)
+  }
+  const authJwt = response.headers.get('set-auth-jwt')
+  if (authJwt) event.context.neonAuthJwt = authJwt
 
   const contentType = response.headers.get('content-type') || ''
   let result: unknown = null
@@ -110,8 +137,11 @@ export async function getNeonSession(event: H3Event): Promise<NeonAuthSession | 
 
 export async function getNeonJwt(event: H3Event): Promise<string | null> {
   try {
-    const result = await callNeonAuth<{ token?: unknown }>(event, 'token')
-    return typeof result?.token === 'string' ? result.token : null
+    // Managed Better Auth exposes the Data API JWT in Set-Auth-Jwt from
+    // GET /get-session. The sign-in response token is not the Data API JWT.
+    await callNeonAuth<NeonAuthSession | null>(event, 'get-session')
+    const token = event.context.neonAuthJwt
+    return typeof token === 'string' && token.length > 0 ? token : null
   } catch (error) {
     if (error && typeof error === 'object' && 'statusCode' in error && (error as { statusCode: number }).statusCode === 401) return null
     throw error
