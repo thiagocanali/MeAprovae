@@ -505,7 +505,7 @@ Uma tarefa só será marcada como concluída quando código, persistência, auto
 - **Próximo bloqueio:** obter CI/deploy do HEAD final e executar auditoria SQL/testes de perfis quando houver acesso não privilegiado apropriado ao Supabase; não solicitar service role.
 # 2026-12-23 — Neon migration: foundation and verification checkpoint
 
-- Started isolated branch `feat/neon-backend-migration` from `main` at `a02805c` (after PR #78). PR #71 is already merged; no existing open PR covers the Neon migration.
+- Started isolated branch `feat/neon-backend-migration` from `main` at `a02805c` (after PR #78); PR #71 was already merged. Commit `ea19cfa` is in draft PR #79, CI run #475 queued.
 - Read-only Supabase check: `meaprovae` is `INACTIVE`, so its Auth/database tables could not be queried. `meaprovae-staging` is active but has **0 Auth users, 0 sessions, and no public tables**. Existing account state on the inactive project remains unverified; no migration or write was attempted.
 - Added `pg` and Better Auth dependencies and a server-only PostgreSQL pool foundation in `server/utils/database.ts`. It requires `DATABASE_URL`, verifies TLS certificates for remote hosts, caps each serverless pool at five connections, and exposes transaction helpers that set the authenticated database role and request identity locally.
 - Added four tests for remote TLS, local disposable PostgreSQL, TLS downgrade rejection, and URL validation. Corrected the existing login HTTP fixture to include its `invalid_credentials` provider code.
