@@ -4,6 +4,10 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  vite: 8.3.5
+  readdir-glob@3.0.0>minimatch: 11.0.9
+
 importers:
 
   .:
