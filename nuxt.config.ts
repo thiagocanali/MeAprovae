@@ -5,6 +5,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ['~/assets/css/main.css', '~/assets/css/auth.css', '~/assets/css/contests.css', '~/assets/css/design-system.css', '~/assets/css/exam-catalog.css'],
   runtimeConfig: {
+    databaseUrl: environment.DATABASE_URL ?? '',
     supabaseUrl: environment.SUPABASE_URL ?? '',
     supabaseAnonKey: environment.SUPABASE_ANON_KEY ?? '',
     authRedirectOrigin: environment.AUTH_REDIRECT_ORIGIN ?? '',

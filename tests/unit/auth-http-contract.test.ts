@@ -164,7 +164,7 @@ describe('Auth HTTP boundary', () => {
       .mockResolvedValueOnce({ data: { user }, error: null })
       .mockResolvedValueOnce({
         data: { user: null },
-        error: { message: 'Internal-provider-diagnostic' },
+        error: { code: 'invalid_credentials', message: 'Internal-provider-diagnostic' },
       })
     expect(await (await request('login', valid)).json()).toEqual({
       user: { id: user.id, email: user.email },
