@@ -176,7 +176,7 @@ begin
     raise exception using errcode = '28000', message = 'Authentication required';
   end if;
 
-  perform 1 from auth.users u where u.id = v_user_id for update;
+  perform 1 from public.auth_users u where u.id = v_user_id for update;
 
   if p_contest_id is null or not exists (
     select 1 from public.study_contests c
