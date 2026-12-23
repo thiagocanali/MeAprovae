@@ -27,8 +27,8 @@ export default defineEventHandler(async (event) => {
     callbackURL: new URL('/auth/callback', getAuthRedirectOrigin(event)).toString(),
   })
 
-  if (result.token && result.user) {
-    const { error } = await createNeonDataClient(event, result.token).rpc('sync_current_auth_user', {
+  if (result.user) {
+    const { error } = await createNeonDataClient(event).rpc('sync_current_auth_user', {
       p_display_name: result.user.name || displayName,
       p_email: result.user.email || email,
       p_avatar_url: result.user.image ?? null,
