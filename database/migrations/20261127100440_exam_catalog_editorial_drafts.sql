@@ -2,7 +2,7 @@
 -- No publication function, student catalog or session behavior changes.
 alter table public.exam_catalog_versions
   add column edit_revision integer not null default 1 check(edit_revision>0),
-  add column created_by uuid references auth.users(id) on delete set null,
+  add column created_by uuid references public.auth_users(id) on delete set null,
   add column based_on_version integer,
   add column based_on_revision integer,
   add constraint exam_catalog_source_pair check (
