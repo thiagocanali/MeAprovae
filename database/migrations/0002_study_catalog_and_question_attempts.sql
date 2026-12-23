@@ -85,7 +85,7 @@ create table if not exists public.study_question_answer_keys (
 );
 
 create table if not exists public.student_contests (
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.auth_users(id) on delete cascade,
   contest_id uuid not null references public.study_contests(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key (user_id, contest_id)
@@ -93,7 +93,7 @@ create table if not exists public.student_contests (
 
 create table if not exists public.question_attempts (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.auth_users(id) on delete cascade,
   question_id uuid not null references public.study_questions(id) on delete restrict,
   selected_option_id uuid not null,
   is_correct boolean not null,
