@@ -1,5 +1,6 @@
 import { createError, readBody } from 'h3'
 import { callNeonAuth } from '../../utils/neon-auth'
+import { createNeonDataClient } from '../../utils/neon-data'
 import { getAuthRedirectOrigin } from '../../utils/auth-origin'
 import { isValidPassword, normalizeDisplayName, normalizeEmail } from '../../../shared/domain/auth/validation'
 
@@ -25,6 +26,17 @@ export default defineEventHandler(async (event) => {
     name: displayName,
     callbackURL: new URL('/auth/callback', getAuthRedirectOrigin(event)).toString(),
   })
+
+  if (result.token) {
+    const { error } = await createNeonDataClient(event, result.token).rpc('sync_current_auth_user')
+    if (error) {
+      console.error('[auth] profile bootstrap failed after signup', { code: error.code, message: error.message })
+      throw createError({
+        statusCode: 503,
+        statusMessage: 'Conta criada, mas não foi possível preparar seu perfil. Entre novamente para concluir.',
+      })
+    }
+  }
 
   return {
     user: result.user ? { id: result.user.id, email: result.user.email } : null,
