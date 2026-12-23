@@ -20,15 +20,19 @@ export default defineEventHandler(async (event) => {
   if (!isValidPassword(password)) throw createError({ statusCode: 400, statusMessage: 'A senha deve ter entre 8 e 72 caracteres.' })
   if (!displayName) throw createError({ statusCode: 400, statusMessage: 'Informe um nome entre 2 e 60 caracteres.' })
 
-  const result = await callNeonAuth<{ token?: string | null; user?: { id: string; email: string; emailVerified?: boolean } }>(event, 'sign-up/email', {
+  const result = await callNeonAuth<{ token?: string | null; user?: { id: string; email: string; name?: string; image?: string | null; emailVerified?: boolean } }>(event, 'sign-up/email', {
     email,
     password,
     name: displayName,
     callbackURL: new URL('/auth/callback', getAuthRedirectOrigin(event)).toString(),
   })
 
-  if (result.token) {
-    const { error } = await createNeonDataClient(event, result.token).rpc('sync_current_auth_user')
+  if (result.token && result.user) {
+    const { error } = await createNeonDataClient(event, result.token).rpc('sync_current_auth_user', {
+      p_display_name: result.user.name || displayName,
+      p_email: result.user.email || email,
+      p_avatar_url: result.user.image ?? null,
+    })
     if (error) {
       console.error('[auth] profile bootstrap failed after signup', { code: error.code, message: error.message })
       throw createError({
