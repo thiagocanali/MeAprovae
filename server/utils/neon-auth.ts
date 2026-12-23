@@ -156,9 +156,24 @@ export async function getNeonJwt(event: H3Event): Promise<string | null> {
   try {
     // Managed Better Auth exposes the Data API JWT in Set-Auth-Jwt from
     // GET /get-session. The sign-in response token is not the Data API JWT.
-    await callNeonAuth<NeonAuthSession | null>(event, 'get-session')
+    const session = await callNeonAuth<NeonAuthSession | null>(event, 'get-session')
     const token = event.context.neonAuthJwt
-    return typeof token === 'string' && token.length > 0 ? token : null
+    if (typeof token !== 'string' || token.length === 0) {
+      const cookieNames = (value: string) => value
+        .split(';')
+        .map((part) => part.split('=', 1)[0]?.trim())
+        .filter((name): name is string => Boolean(name))
+      console.error('[neon-auth] Data API JWT missing after session lookup', {
+        sessionUserPresent: Boolean(session?.user?.id),
+        requestCookieNames: cookieNames(getHeader(event, 'cookie') || ''),
+        forwardedCookieNames: cookieNames(event.context.neonAuthCookie || ''),
+        responseCookieNames: ((event.context.neonAuthResponseCookies as string[] | undefined) || [])
+          .map((value) => value.split(';', 1)[0]?.split('=', 1)[0]?.trim())
+          .filter(Boolean),
+      })
+      return null
+    }
+    return token
   } catch (error) {
     if (error && typeof error === 'object' && 'statusCode' in error && (error as { statusCode: number }).statusCode === 401) return null
     throw error
