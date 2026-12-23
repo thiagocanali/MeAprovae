@@ -1,44 +1,12 @@
--- Preserve the application's auth.users foreign keys with Neon Managed Better Auth.
--- Neon identities live in neon_auth."user"; this private projection preserves
--- the legacy Supabase-shaped columns consumed by the existing application schema.
+-- Keep the legacy identity relation in the application schema.
+-- Neon Managed Better Auth owns identities in neon_auth."user"; this private
+-- projection preserves the Supabase-shaped columns used by app FKs and triggers.
 create table if not exists public.auth_users (
   id uuid primary key references neon_auth."user"(id) on delete cascade,
   raw_user_meta_data jsonb not null default '{}'::jsonb
 );
 
 revoke all on public.auth_users from public, anonymous, authenticated;
-
--- Keep the legacy auth.users relation expected by existing foreign keys and triggers.
-create schema if not exists auth;
-
-create table if not exists auth.users (
-  id uuid primary key references public.auth_users(id) on delete cascade,
-  raw_user_meta_data jsonb not null default '{}'::jsonb
-);
-
-revoke all on auth.users from public, anonymous, authenticated;
-
-create or replace function public.sync_neon_auth_user_compatibility()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into auth.users (id, raw_user_meta_data)
-  values (new.id, coalesce(new.raw_user_meta_data, '{}'::jsonb))
-  on conflict (id) do update
-    set raw_user_meta_data = excluded.raw_user_meta_data;
-  return new;
-end;
-$$;
-
-revoke all on function public.sync_neon_auth_user_compatibility() from public, anonymous, authenticated;
-
-drop trigger if exists neon_auth_user_compatibility_sync on public.auth_users;
-create trigger neon_auth_user_compatibility_sync
-  after insert or update of raw_user_meta_data on public.auth_users
-  for each row execute function public.sync_neon_auth_user_compatibility();
 
 -- PostgREST invokes this function with the authenticated user's JWT. It derives
 -- the identity from auth.uid() instead of accepting a caller-supplied user ID.
