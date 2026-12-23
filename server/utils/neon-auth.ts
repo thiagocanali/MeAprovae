@@ -34,13 +34,9 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
   const headers = new Headers({ Accept: 'application/json' })
   const cookie = getHeader(event, 'cookie')
   if (cookie) headers.set('Cookie', cookie)
-  // Keep Origin and forwarded host aligned to the same server-configured
-  // canonical origin. Vercel's internal Host can differ from the public alias.
-  const canonicalOrigin = getAuthRedirectOrigin(event)
-  const canonicalUrl = new URL(canonicalOrigin)
-  headers.set('Origin', canonicalOrigin)
-  headers.set('x-forwarded-host', canonicalUrl.host)
-  headers.set('x-forwarded-proto', canonicalUrl.protocol.slice(0, -1))
+  // The Auth API receives requests at its own hostname; only Origin should
+  // identify the trusted application domain. Do not override Host forwarding.
+  headers.set('Origin', getAuthRedirectOrigin(event))
   if (body) headers.set('Content-Type', 'application/json')
 
   const baseUrl = getAuthBaseUrl(event)
