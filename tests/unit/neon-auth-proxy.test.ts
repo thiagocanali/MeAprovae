@@ -38,7 +38,7 @@ describe('Neon Managed Better Auth proxy', () => {
     expect(new Headers(init.headers).get('origin')).toBe('https://meaprovae.vercel.app')
   })
 
-  it('reads current session and obtains Data API JWT from the managed session response header', async () => {
+  it('reads current session and obtains the Data API JWT from Managed Auth /token', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ user: { id: 'u-1', email: 'u@example.test' } }), { headers: { 'content-type': 'application/json' } }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ token: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiYXV0aGVudGljYXRlZCJ9.signature' }), { headers: { 'content-type': 'application/json' } }))
