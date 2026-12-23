@@ -4,7 +4,7 @@ create table public.question_import_batches (
   request_id uuid not null unique,
   source_name text not null check (source_name ~ '^[a-z0-9][a-z0-9._-]{2,79}$'),
   notice_id uuid not null references public.study_notices(id),
-  created_by uuid not null references auth.users(id),
+  created_by uuid not null references public.auth_users(id),
   payload_hash text not null,
   question_count integer not null check (question_count between 1 and 100),
   created_at timestamptz not null default now()

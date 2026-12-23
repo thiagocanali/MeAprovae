@@ -1,7 +1,7 @@
--- Requires Neon Managed Better Auth compatibility schema (auth.users and auth.uid()).
+-- Requires Neon Managed Better Auth compatibility schema (public.auth_users and auth.uid()).
 -- Apply after the Neon auth identity bridge before using student profiles.
 create table if not exists public.student_profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
+  id uuid primary key references public.auth_users(id) on delete cascade,
   display_name text not null check (char_length(display_name) between 2 and 60),
   username text unique,
   bio text not null default '' check (char_length(bio) <= 280),
@@ -63,12 +63,12 @@ end;
 $$;
 
 create trigger on_auth_user_created
-  after insert on auth.users
+  after insert on public.auth_users
   for each row execute procedure public.handle_new_student();
 
 insert into public.student_profiles (id, display_name)
 select
   u.id,
   coalesce(nullif(trim(u.raw_user_meta_data ->> 'display_name'), ''), 'Estudante')
-from auth.users u
+from public.auth_users u
 on conflict (id) do nothing;

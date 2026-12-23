@@ -2,9 +2,9 @@
 -- The first owner is assigned manually after the first trusted Auth account exists.
 
 create table if not exists public.platform_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid primary key references public.auth_users(id) on delete cascade,
   role text not null check (role in ('owner', 'editor')),
-  granted_by uuid references auth.users(id) on delete set null,
+  granted_by uuid references public.auth_users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -55,7 +55,7 @@ create policy "Owners can revoke admin roles"
 
 create table if not exists public.editorial_audit_log (
   id bigint generated always as identity primary key,
-  actor_id uuid references auth.users(id) on delete set null,
+  actor_id uuid references public.auth_users(id) on delete set null,
   action text not null check (action in ('INSERT', 'UPDATE', 'DELETE')),
   table_name text not null,
   record_id text,

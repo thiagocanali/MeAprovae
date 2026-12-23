@@ -18,11 +18,11 @@ function getDataApiUrl(event: H3Event): string {
   }
 }
 
-export function createNeonDataClient(event: H3Event): PostgrestClient {
+export function createNeonDataClient(event: H3Event, tokenOverride?: string | null): PostgrestClient {
   setHeader(event, 'Cache-Control', 'private, no-store')
   return new PostgrestClient(getDataApiUrl(event), {
     fetch: async (input, init) => {
-      const token = await getNeonJwt(event)
+      const token = tokenOverride ?? await getNeonJwt(event)
       const headers = new Headers(init?.headers)
       if (token) headers.set('Authorization', `Bearer ${token}`)
       return fetch(input, { ...init, headers, cache: 'no-store' })

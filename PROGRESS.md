@@ -1,5 +1,18 @@
 # PROGRESS.md — execução e entregas
 
+## 2026-12-23 — cutover Neon main e correção do Auth (em andamento)
+
+- Esta atualização supersede os gates de produção registrados em checkpoints anteriores; a autorização explícita para o cutover foi recebida em 23/12/2026.
+- Neon branch `main` (`br-round-cell-b6guly16`): Neon Managed Auth e Data API provisionados; login por e-mail/senha habilitado e origem oficial `https://meaprovae.vercel.app` autorizada.
+- Aplicadas as 30 migrations versionadas em ordem no banco `meaprovae`, cada uma registrada em `public.app_schema_migrations` com SHA-256. Verificação posterior confirmou 30 registros e 32 tabelas públicas.
+- A compatibilidade com o legado Supabase foi ajustada: `public.auth_users` é uma projeção privada; `public.sync_current_auth_user(text,text,text)` deriva o ID de `auth.uid()` e não aceita ID nem papel administrativo do cliente.
+- Cadastro e login sincronizam o perfil via RPC depois de receber o token do Neon Auth. A função foi exercitada com identidade descartável na branch de validação; a identidade foi removida ao final.
+- Causa do HTTP 400 no Preview identificada: o proxy encaminhava `x-forwarded-host` para o Neon Auth e recebia `INVALID_HOSTNAME`. O proxy agora preserva o hostname do endpoint Neon e encaminha somente a origem confiável configurada.
+- Preview atual: build READY; `GET /api/auth/me` retorna HTTP 200 com `{"user":null}` sem sessão. A rota de cadastro foi alcançada via Preview protegido e respondeu a validação de payload inválido como esperado.
+- Ainda pendente: executar POST real de cadastro/login/logout com credenciais descartáveis via interface autorizada; a execução automatizada de POST com senha foi bloqueada pela política de segurança. Não declarar o fluxo completo homologado até esse teste.
+- Production da Vercel ainda não foi alterada. As variáveis antigas do Supabase e o banco antigo permanecem intactos. Próximos gates: integrar o código validado em `main`, configurar as três variáveis Neon somente em Production, aguardar deploy READY e fazer smoke test autenticado no domínio oficial.
+- Recuperação de senha por e-mail exige configurar um provedor SMTP próprio para produção; nenhuma credencial de e-mail foi inventada ou configurada.
+
 ## Fase 11 — 28/11/2026, cenário de volume e fechamento
 
 - Continuidade após conferência do remoto f89312f e da CI #456 aprovada. Cinco tarefas independentes: medição sintética, promoção do runner reproduzível, verificação das contagens, evidências de planos na CI e documentação/checkpoint. Nenhuma mudança de interface ou comportamento produtivo neste recorte.

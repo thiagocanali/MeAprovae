@@ -15,7 +15,7 @@ create table if not exists public.study_positions (
 
 create table if not exists public.study_goals (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.auth_users(id) on delete cascade,
   contest_id uuid not null references public.study_contests(id) on delete restrict,
   position_id uuid,
   notice_id uuid,

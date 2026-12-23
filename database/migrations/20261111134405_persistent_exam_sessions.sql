@@ -6,7 +6,7 @@ grant usage on schema exam_private to authenticated;
 
 create table public.exam_sessions (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.auth_users(id) on delete cascade,
   request_id uuid not null,
   answered_count integer not null default 0,
   correct_count integer not null default 0,

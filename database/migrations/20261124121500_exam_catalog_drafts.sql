@@ -7,7 +7,7 @@ create table public.exam_catalog_models (
   title text not null check (char_length(btrim(title)) between 3 and 120),
   description text not null check (char_length(btrim(description)) between 3 and 800),
   kind text not null check (kind in ('subject-foundations', 'subject-application', 'multidisciplinary')),
-  created_by uuid references auth.users(id) on delete set null,
+  created_by uuid references public.auth_users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -23,7 +23,7 @@ create table public.exam_catalog_versions (
   kind text not null check (kind in ('subject-foundations', 'subject-application', 'multidisciplinary')),
   question_count integer not null check (question_count between 1 and 20),
   duration_minutes integer not null,
-  reviewed_by uuid references auth.users(id) on delete restrict,
+  reviewed_by uuid references public.auth_users(id) on delete restrict,
   reviewed_at timestamptz,
   rights_checked boolean not null default false,
   published_at timestamptz,

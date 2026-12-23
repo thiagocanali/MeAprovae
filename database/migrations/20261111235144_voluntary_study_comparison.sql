@@ -4,7 +4,7 @@ create schema comparison_private;
 revoke all on schema comparison_private from public, anonymous;
 grant usage on schema comparison_private to authenticated;
 create table public.study_comparison_preferences (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid primary key references public.auth_users(id) on delete cascade,
   enabled boolean not null default false,
   consent_version text,
   updated_at timestamptz not null default clock_timestamp(),

@@ -34,13 +34,9 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
   const headers = new Headers({ Accept: 'application/json' })
   const cookie = getHeader(event, 'cookie')
   if (cookie) headers.set('Cookie', cookie)
-  // Send only the server-configured canonical origin; never forward an
-  // attacker-controlled browser Origin to the Auth provider.
+  // The Auth API receives requests at its own hostname; only Origin should
+  // identify the trusted application domain. Do not override Host forwarding.
   headers.set('Origin', getAuthRedirectOrigin(event))
-  const host = getHeader(event, 'host')
-  if (host) headers.set('x-forwarded-host', host)
-  const forwardedProto = getHeader(event, 'x-forwarded-proto') || 'https'
-  headers.set('x-forwarded-proto', forwardedProto)
   if (body) headers.set('Content-Type', 'application/json')
 
   const baseUrl = getAuthBaseUrl(event)
@@ -71,6 +67,23 @@ export async function callNeonAuth<T>(event: H3Event, path: string, body?: Recor
     const details = result && typeof result === 'object' ? result as Record<string, unknown> : {}
     const code = typeof details.code === 'string' ? details.code : ''
     const message = typeof details.message === 'string' ? details.message : ''
+    const upstreamError = typeof details.error === 'string'
+      ? details.error.slice(0, 180)
+      : details.error && typeof details.error === 'object'
+        ? Object.keys(details.error as Record<string, unknown>).slice(0, 8)
+        : undefined
+    console.warn('[neon-auth] upstream request failed', {
+      path,
+      status: response.status,
+      contentType,
+      code: code || undefined,
+      message: message.slice(0, 180) || undefined,
+      upstreamError,
+      origin: headers.get('Origin'),
+      forwardedHost: headers.get('x-forwarded-host'),
+      forwardedProto: headers.get('x-forwarded-proto'),
+      bodyKeys: Object.keys(details).slice(0, 8),
+    })
     const status = response.status >= 500 ? 503 : response.status
     if (status === 401 || code === 'INVALID_EMAIL_OR_PASSWORD') {
       throw createError({ statusCode: 401, statusMessage: 'E-mail ou senha inválidos.' })
