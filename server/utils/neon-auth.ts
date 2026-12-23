@@ -38,7 +38,7 @@ function mergeCookieHeader(current: string, responseCookies: string[]): string {
     if (name) cookies.set(name, part.slice(separator + 1).trim())
   }
   for (const cookie of responseCookies) {
-    const pair = cookie.split(';', 1)[0]
+    const pair = cookie.split(';', 1)[0] || ''
     const separator = pair.indexOf('=')
     if (separator <= 0) continue
     const name = pair.slice(0, separator).trim()
