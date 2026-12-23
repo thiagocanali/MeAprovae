@@ -1,5 +1,5 @@
 import { createError, getRouterParam } from 'h3'
-import { createSupabaseServerClient, getAuthenticatedUser } from '../../../../utils/supabase'
+import { createNeonDataClient, getAuthenticatedUser } from '../../../../utils/neon-data'
 import { isUuid } from '../../../../../shared/domain/common/uuid'
 
 export default defineEventHandler(async (event) => {
@@ -9,8 +9,8 @@ export default defineEventHandler(async (event) => {
   const contestId = getRouterParam(event, 'id')
   if (!isUuid(contestId)) throw createError({ statusCode: 400, statusMessage: 'Concurso inválido.' })
 
-  const supabase = createSupabaseServerClient(event)
-  const { error } = await supabase
+  const database = createNeonDataClient(event)
+  const { error } = await database
     .from('student_contests')
     .delete()
     .eq('user_id', user.id)

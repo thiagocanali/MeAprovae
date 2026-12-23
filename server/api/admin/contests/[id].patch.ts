@@ -11,7 +11,7 @@ interface ContestUpdateBody {
 }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const id = getRouterParam(event, 'id')
   if (!isUuid(id)) throw createError({ statusCode: 400, statusMessage: 'Identificador de concurso inválido.' })
 
@@ -52,7 +52,7 @@ export default defineEventHandler(async (event) => {
 
   if (!Object.keys(updates).length) throw createError({ statusCode: 400, statusMessage: 'Nenhuma alteração informada.' })
 
-  const { data, error } = await supabase.from('study_contests')
+  const { data, error } = await database.from('study_contests')
     .update(updates).eq('id', id)
     .select('id, slug, title, organization, exam_board, status, published_at, updated_at').maybeSingle()
 

@@ -1,7 +1,7 @@
 -- Disposable PostgreSQL after all migrations; no fixtures survive this test.
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id) values ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222');
+insert into public.auth_users(id) values ('11111111-1111-4111-8111-111111111111'), ('22222222-2222-4222-8222-222222222222');
 insert into public.study_contests(id, slug, title, status) values ('33333333-3333-4333-8333-333333333333', 'account-isolation-test', 'Exam test', 'published');
 insert into public.study_notices(id, contest_id, title, status) values ('44444444-4444-4444-8444-444444444444', '33333333-3333-4333-8333-333333333333', 'Exam notice', 'draft');
 insert into public.study_subjects(id, name) values ('55555555-5555-4555-8555-555555555555', 'Exam subject');
@@ -19,7 +19,7 @@ do $$ declare v_q uuid; v_o uuid; begin
 end $$;
 
 -- All identities are synthetic and exist only inside this rollback transaction.
-update auth.users set raw_user_meta_data='{"role":"owner","roles":["editor"]}'
+update public.auth_users set raw_user_meta_data='{"role":"owner","roles":["editor"]}'
  where id='22222222-2222-4222-8222-222222222222';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);

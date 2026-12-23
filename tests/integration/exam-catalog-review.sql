@@ -1,6 +1,6 @@
 -- Disposable PostgreSQL only: no hosted users, no human approval, rollback all fixtures.
 begin;
-insert into auth.users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('99999999-9999-4999-8999-999999999999'),('77777777-7777-4777-8777-777777777777');
+insert into public.auth_users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('99999999-9999-4999-8999-999999999999'),('77777777-7777-4777-8777-777777777777');
 insert into public.platform_admins(user_id,role) values('11111111-1111-4111-8111-111111111111','editor'),('22222222-2222-4222-8222-222222222222','editor'),('99999999-9999-4999-8999-999999999999','owner');
 insert into public.study_contests(id,slug,title) values('c0220000-0000-4000-8000-000000000001','catalog-api-test','Catalog API fixture');
 insert into public.study_notices(id,contest_id,title) values('c0220000-0000-4000-8000-000000000002','c0220000-0000-4000-8000-000000000001','Fixture notice');
@@ -15,9 +15,9 @@ do $$ declare q uuid; o uuid; begin
   insert into public.study_question_answer_keys(question_id,correct_option_id) values(q,o);
   insert into public.study_question_editorial_details(question_id,explanation) values(q,'Explicação exclusivamente sintética para a fixture local.');
  end loop;
- if has_table_privilege('anon','public.exam_catalog_reviews','select') or has_table_privilege('authenticated','public.exam_catalog_reviews','insert')
+ if has_table_privilege('anonymous','public.exam_catalog_reviews','select') or has_table_privilege('authenticated','public.exam_catalog_reviews','insert')
  or has_table_privilege('authenticated','public.exam_catalog_reviews','update') or has_table_privilege('authenticated','public.exam_catalog_reviews','delete') or has_table_privilege('authenticated','public.exam_catalog_reviews','truncate') then raise exception 'Unexpected review grants';end if;
- if has_function_privilege('anon','public.record_exam_catalog_review(uuid,integer,jsonb)','execute')
+ if has_function_privilege('anonymous','public.record_exam_catalog_review(uuid,integer,jsonb)','execute')
  or has_function_privilege('authenticated','exam_catalog_private.review_snapshot(uuid,integer)','execute') then raise exception 'Unexpected review helper exposure';end if;
 end $$;
 create function pg_temp.review_fields(request_id uuid,context jsonb) returns jsonb language sql as $$

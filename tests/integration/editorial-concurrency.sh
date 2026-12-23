@@ -3,7 +3,7 @@ set -euo pipefail
 case "${PGHOST:-127.0.0.1}" in 127.0.0.1|localhost) ;; *) exit 1 ;; esac
 # This runs last, in the disposable CI database. No production connection.
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
-insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+insert into public.auth_users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 insert into public.platform_admins(user_id,role) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','editor');
 insert into public.study_contests(id,slug,title) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','atomic-lock-fixture','Atomic lock fixture');
 insert into public.study_notices(id,contest_id,title) values ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','cccccccc-cccc-4ccc-8ccc-cccccccccccc','Atomic lock notice');

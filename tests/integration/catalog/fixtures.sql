@@ -1,5 +1,5 @@
 -- Entirely synthetic, disposable fixtures. Not human review or licensed content.
-insert into auth.users(id) values
+insert into public.auth_users(id) values
  ('ee710000-0000-4000-8000-000000000001'),('ee710000-0000-4000-8000-000000000002'),('ee710000-0000-4000-8000-000000000003');
 insert into public.platform_admins(user_id,role) values
  ('ee710000-0000-4000-8000-000000000001','editor'),('ee710000-0000-4000-8000-000000000002','editor');

@@ -10,7 +10,7 @@ interface PositionUpdateBody {
 }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const id = getRouterParam(event, 'id')
   if (!isUuid(id)) throw createError({ statusCode: 400, statusMessage: 'Identificador de cargo inválido.' })
 
@@ -43,7 +43,7 @@ export default defineEventHandler(async (event) => {
 
   if (!Object.keys(updates).length) throw createError({ statusCode: 400, statusMessage: 'Nenhuma alteração informada.' })
 
-  const { data, error } = await supabase.from('study_positions')
+  const { data, error } = await database.from('study_positions')
     .update(updates).eq('id', id)
     .select('id, contest_id, title, education_level, area, status, created_at').maybeSingle()
 

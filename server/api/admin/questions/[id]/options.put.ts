@@ -6,7 +6,7 @@ interface Option { id?: unknown; label?: unknown; content?: unknown; position?: 
 interface Body { options?: unknown }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const questionId=getRouterParam(event,'id')
   if(!isUuid(questionId)) throw createError({statusCode:400,statusMessage:'Questão inválida.'})
   const body=(await readBody<Body>(event))??{}
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   const rows=options.map((o,i)=>({id:isUuid(typeof o.id==='string'?o.id:'')?o.id:undefined,question_id:questionId,option_label:labels[i],content:typeof o.content==='string'?o.content.trim():'',position:i+1}))
   if(rows.some(r=>r.content.length<1||r.content.length>5000)) throw createError({statusCode:400,statusMessage:'Conteúdo de alternativa inválido.'})
 
-  const { data, error } = await supabase.rpc('set_question_options', {
+  const { data, error } = await database.rpc('set_question_options', {
     p_question_id: questionId,
     p_options: rows.map(({ id, ...row }) => ({
       option_label: row.option_label,

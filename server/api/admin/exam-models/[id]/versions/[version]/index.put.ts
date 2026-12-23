@@ -7,7 +7,7 @@ import {
 } from '../../../../../../utils/exam-catalog-editorial'
 import { parseCatalogSave } from '../../../../../../../shared/domain/questions/exam-catalog-editorial'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id, version } = catalogParams(event, true)
   const body = parseCatalogSave(await catalogBody(event))
   if (!body)
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'Composição ou revisão esperada inválidas.',
     })
   const { expectedRevision, ...fields } = body
-  const { data, error } = await supabase.rpc('write_exam_catalog_draft', {
+  const { data, error } = await database.rpc('write_exam_catalog_draft', {
     p_action: 'save',
     p_model_id: id,
     p_version: version,

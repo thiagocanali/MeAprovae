@@ -1,14 +1,14 @@
 \set ON_ERROR_STOP on
 begin;
-insert into auth.users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('88888888-8888-4888-8888-888888888888');
-insert into auth.users(id) select (lpad(i::text,8,'0')||'-1111-4111-8111-111111111111')::uuid from generate_series(3,16) i;
+insert into public.auth_users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('88888888-8888-4888-8888-888888888888');
+insert into public.auth_users(id) select (lpad(i::text,8,'0')||'-1111-4111-8111-111111111111')::uuid from generate_series(3,16) i;
 insert into public.study_contests(id,slug,title,status) values('33333333-3333-4333-8333-333333333333','comparison-test','Comparison objective','published'),('77777777-7777-4777-8777-777777777777','comparison-other','Other objective','published');
 insert into public.study_notices(id,contest_id,title) values('44444444-4444-4444-8444-444444444444','33333333-3333-4333-8333-333333333333','Comparison notice');
 insert into public.study_subjects(id,name) values('55555555-5555-4555-8555-555555555555','Comparison subject');
 insert into public.study_notice_subjects(notice_id,subject_id) values('44444444-4444-4444-8444-444444444444','55555555-5555-4555-8555-555555555555');
 update public.study_notices set status='published' where id='44444444-4444-4444-8444-444444444444';
-insert into public.study_goals(user_id,contest_id) select id,case when id in ('00000012-1111-4111-8111-111111111111','00000016-1111-4111-8111-111111111111') then '77777777-7777-4777-8777-777777777777'::uuid else '33333333-3333-4333-8333-333333333333'::uuid end from auth.users where id<>'88888888-8888-4888-8888-888888888888';
-insert into public.study_comparison_preferences(user_id,enabled,consent_version) select id,true,'2026-11-v1' from auth.users where id not in ('11111111-1111-4111-8111-111111111111','00000013-1111-4111-8111-111111111111','88888888-8888-4888-8888-888888888888');
+insert into public.study_goals(user_id,contest_id) select id,case when id in ('00000012-1111-4111-8111-111111111111','00000016-1111-4111-8111-111111111111') then '77777777-7777-4777-8777-777777777777'::uuid else '33333333-3333-4333-8333-333333333333'::uuid end from public.auth_users where id<>'88888888-8888-4888-8888-888888888888';
+insert into public.study_comparison_preferences(user_id,enabled,consent_version) select id,true,'2026-11-v1' from public.auth_users where id not in ('11111111-1111-4111-8111-111111111111','00000013-1111-4111-8111-111111111111','88888888-8888-4888-8888-888888888888');
 create temporary table comparison_fixture_questions(position integer,question_id uuid,correct_option uuid,wrong_option uuid);
 do $$ declare v_q uuid;v_correct uuid;v_wrong uuid;v_user uuid;v_first timestamptz;v_time timestamptz;v_truth boolean;begin
  v_first:=date_trunc('month',clock_timestamp() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo';
@@ -109,7 +109,7 @@ do $$ declare v_data jsonb;begin v_data:=public.get_study_comparison();if v_data
 select set_config('request.jwt.claim.sub','',true);
 do $$ begin begin perform public.get_study_comparison();raise exception 'Missing identity accepted';exception when insufficient_privilege then null;end;end $$;
 reset role;
-set local role anon;
+set local role anonymous;
 do $$ begin begin perform public.get_study_comparison();raise exception 'Anonymous comparison';exception when insufficient_privilege then null;end;end $$;
 reset role;
 rollback;

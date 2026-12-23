@@ -1,6 +1,6 @@
 import { createError, getQuery } from 'h3'
-import { createSupabaseServerClient, getAuthenticatedUser } from '../../utils/supabase'
-import { logSupabaseError } from '../../utils/supabase-diagnostics'
+import { createNeonDataClient, getAuthenticatedUser } from '../../utils/neon-data'
+import { logDatabaseError } from '../../utils/database-diagnostics'
 import { isUuid } from '../../../shared/domain/common/uuid'
 import { isQuestionDifficulty, getReviewedQuestionDifficulty } from '../../../shared/domain/questions/difficulty'
 import { parseQuestionPagination } from '../../../shared/domain/questions/pagination'
@@ -31,21 +31,21 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const supabase = createSupabaseServerClient(event)
+  const database = createNeonDataClient(event)
   let noticeIds: string[] | null = null
 
   if (contestId) {
-    const { data: notices, error: noticeError } = await supabase
+    const { data: notices, error: noticeError } = await database
       .from('study_notices')
       .select('id')
       .eq('contest_id', contestId)
       .eq('status', 'published')
 
     if (noticeError) {
-      logSupabaseError('study.questions.notice_lookup', noticeError)
+      logDatabaseError('study.questions.notice_lookup', noticeError)
       throw createError({ statusCode: 503, statusMessage: 'Não foi possível consultar o edital.' })
     }
-    noticeIds = (notices ?? []).map((notice) => notice.id)
+    noticeIds = (notices ?? []).map((notice: Record<string, any>) => notice.id)
     if (noticeIds.length === 0) {
       return {
         questions: [],
@@ -57,7 +57,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  let request = supabase
+  let request = database
     .from('study_questions')
     .select('id, notice_id, subject_id, topic_id, difficulty, difficulty_reviewed, statement, source_label, source_url, source_year, study_question_options(id, option_label, content, position)', { count: 'exact' })
     .eq('status', 'published')
@@ -73,14 +73,14 @@ export default defineEventHandler(async (event) => {
 
   const { data, error, count } = await request
   if (error) {
-    logSupabaseError('study.questions.list', error)
+    logDatabaseError('study.questions.list', error)
     throw createError({ statusCode: 503, statusMessage: 'Não foi possível carregar as questões.' })
   }
 
-  const questions = (data ?? []).map((question) => ({
+  const questions = (data ?? []).map((question: Record<string, any>) => ({
     ...question,
     difficulty: getReviewedQuestionDifficulty(question.difficulty, question.difficulty_reviewed),
-    options: [...(question.study_question_options ?? [])].sort((a, b) => a.position - b.position),
+    options: [...(question.study_question_options ?? [])].sort((a: Record<string, any>, b: Record<string, any>) => a.position - b.position),
     study_question_options: undefined,
     difficulty_reviewed: undefined,
   }))

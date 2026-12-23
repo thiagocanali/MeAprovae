@@ -7,7 +7,7 @@ import {
 import { parseCatalogCreate } from '../../../../shared/domain/questions/exam-catalog-editorial'
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const body = parseCatalogCreate(await catalogBody(event))
   if (!body)
     throw createError({
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'Dados de modelo inválidos.',
     })
   const { modelId, ...fields } = body
-  const { data, error } = await supabase.rpc('write_exam_catalog_draft', {
+  const { data, error } = await database.rpc('write_exam_catalog_draft', {
     p_action: 'create',
     p_model_id: modelId,
     p_version: 1,

@@ -1,5 +1,5 @@
 import { createError, readBody } from 'h3'
-import { createSupabaseServerClient, getAuthenticatedUser } from '../../utils/supabase'
+import { createNeonDataClient, getAuthenticatedUser } from '../../utils/neon-data'
 import { isUuid } from '../../../shared/domain/common/uuid'
 
 interface SetGoalBody {
@@ -19,8 +19,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Selecione um concurso, edital e cargo válidos.' })
   }
 
-  const supabase = createSupabaseServerClient(event)
-  const { data, error } = await supabase.rpc('set_student_study_goal', {
+  const database = createNeonDataClient(event)
+  const { data, error } = await database.rpc('set_student_study_goal', {
     p_contest_id: body.contestId,
     p_notice_id: body.noticeId ?? null,
     p_position_id: body.positionId ?? null,

@@ -1,5 +1,5 @@
 import { createError, readBody } from 'h3'
-import { createSupabaseServerClient } from '../../utils/supabase'
+import { callNeonAuth } from '../../utils/neon-auth'
 import { getAuthRedirectOrigin } from '../../utils/auth-origin'
 import { normalizeEmail } from '../../../shared/domain/auth/validation'
 
@@ -12,11 +12,9 @@ export default defineEventHandler(async (event) => {
   const email = normalizeEmail(body.email)
   if (!email) throw createError({ statusCode: 400, statusMessage: 'Informe um e-mail válido.' })
 
-  const supabase = createSupabaseServerClient(event)
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: new URL('/auth/callback?next=%2Fredefinir-senha', getAuthRedirectOrigin(event)).toString(),
+  await callNeonAuth(event, 'request-password-reset', {
+    email,
+    redirectTo: new URL('/redefinir-senha', getAuthRedirectOrigin(event)).toString(),
   })
-
-  if (error) throw createError({ statusCode: 400, statusMessage: 'Não foi possível solicitar a recuperação. Tente novamente mais tarde.' })
   return { success: true }
 })

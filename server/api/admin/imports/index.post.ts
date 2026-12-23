@@ -4,19 +4,19 @@ import { requirePlatformEditor } from '../../../utils/admin'
 import { IMPORT_MAX_BYTES, isImportRequest, parseQuestionImport } from '../../../../shared/domain/questions/import'
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   // JSON escaping can expand the JSONL body: bound the HTTP body as well as decoded content.
   const body = await readImportBody(event, IMPORT_MAX_BYTES * 2 + 10000)
   if (!isImportRequest(body)) throw createError({ statusCode: 400, statusMessage: 'Informe edital, identificador da fonte e identificador da requisição válidos.' })
   const parsed = parseQuestionImport(body.jsonl)
   if (parsed.issues.length) throw createError({ statusCode: 400, statusMessage: 'Revise os problemas no lote.', data: { issues: parsed.issues } })
   const names = [...new Set(parsed.questions.map(question => question.subject))]
-  const { data: subjects, error: subjectError } = await supabase.from('study_subjects').select('id, name').in('name', names)
+  const { data: subjects, error: subjectError } = await database.from('study_subjects').select('id, name').in('name', names)
   if (subjectError) throw createError({ statusCode: 503, statusMessage: 'Não foi possível validar as disciplinas.' })
   const byName = new Map((subjects ?? []).map(subject => [subject.name, subject.id]))
   const missing = names.filter(name => !byName.has(name))
   if (missing.length) throw createError({ statusCode: 400, statusMessage: 'Há disciplinas não cadastradas.', data: { subjects: missing } })
-  const { data, error } = await supabase.rpc('import_question_batch', {
+  const { data, error } = await database.rpc('import_question_batch', {
     p_request_id: body.requestId, p_notice_id: body.noticeId, p_source_name: body.sourceName,
     p_questions: parsed.questions.map(question => ({ ...question, subjectId: byName.get(question.subject) })),
   })

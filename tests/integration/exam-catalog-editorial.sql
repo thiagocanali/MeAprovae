@@ -1,6 +1,6 @@
 -- Disposable PostgreSQL only: no hosted users, no human approval, rollback all fixtures.
 begin;
-insert into auth.users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('99999999-9999-4999-8999-999999999999');
+insert into public.auth_users(id) values('11111111-1111-4111-8111-111111111111'),('22222222-2222-4222-8222-222222222222'),('99999999-9999-4999-8999-999999999999');
 insert into public.platform_admins(user_id,role) values('11111111-1111-4111-8111-111111111111','editor'),('99999999-9999-4999-8999-999999999999','owner');
 insert into public.study_contests(id,slug,title) values('c0220000-0000-4000-8000-000000000001','catalog-api-test','Catalog API fixture');
 insert into public.study_notices(id,contest_id,title) values('c0220000-0000-4000-8000-000000000002','c0220000-0000-4000-8000-000000000001','Fixture notice');
@@ -13,8 +13,8 @@ create function pg_temp.catalog_fields(ids jsonb default null) returns jsonb lan
  ||case when ids is null then '{}'::jsonb else jsonb_build_object('questionIds',ids) end
 $$;
 do $$ begin
- if has_function_privilege('anon','public.write_exam_catalog_draft(text,uuid,integer,integer,jsonb)','execute')
- or has_function_privilege('anon','exam_catalog_private.write_draft(text,uuid,integer,integer,jsonb)','execute') then raise exception 'Anonymous catalog RPC exposure'; end if;
+ if has_function_privilege('anonymous','public.write_exam_catalog_draft(text,uuid,integer,integer,jsonb)','execute')
+ or has_function_privilege('anonymous','exam_catalog_private.write_draft(text,uuid,integer,integer,jsonb)','execute') then raise exception 'Anonymous catalog RPC exposure'; end if;
  if not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='exam_catalog_private' and p.proname='write_draft' and p.prosecdef and p.proconfig=array['search_path=""']) then raise exception 'Writer settings missing'; end if;
 end $$;
 set local role authenticated;

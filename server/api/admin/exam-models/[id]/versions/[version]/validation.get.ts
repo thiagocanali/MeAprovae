@@ -7,9 +7,9 @@ import {
 import { relatedRow } from '../../../../../../utils/related-row'
 import { inspectCatalogComposition } from '../../../../../../../shared/domain/questions/exam-catalog-editorial'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id, version } = catalogParams(event, true)
-  const { data, error } = await supabase
+  const { data, error } = await database
     .from('exam_catalog_versions')
     .select(
       'status,kind,question_count,edit_revision,subjectDistribution:exam_catalog_subject_targets(subjectId:subject_id,questionCount:question_count),exam_catalog_items(position,question_id,subject_id,study_questions(subject_id,status,study_notices(status,study_contests(status))))',
@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
   const result = inspectCatalogComposition(
     data.kind,
     data.question_count,
-    (data.exam_catalog_items ?? []).map((item) => {
+    (data.exam_catalog_items ?? []).map((item: Record<string, any>) => {
       const question = relatedRow(item.study_questions),
         notice = relatedRow(question?.study_notices),
         contest = relatedRow(notice?.study_contests)

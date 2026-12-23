@@ -10,7 +10,7 @@ interface PositionBody {
 }
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await requirePlatformEditor(event)
+  const { database } = await requirePlatformEditor(event)
   const body = (await readBody<PositionBody>(event)) ?? {}
 
   const contestId = typeof body.contestId === 'string' ? body.contestId : ''
@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Escolaridade e área devem ter até 120 caracteres.' })
   }
 
-  const { data, error } = await supabase.from('study_positions').insert({
+  const { data, error } = await database.from('study_positions').insert({
     contest_id: contestId,
     title,
     education_level: educationLevel || null,

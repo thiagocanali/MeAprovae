@@ -1,6 +1,5 @@
 import { createError, readBody } from 'h3'
-import { createSupabaseServerClient } from '../../utils/supabase'
-import { classifyAuthProviderFailure } from '../../utils/auth-provider-error'
+import { callNeonAuth } from '../../utils/neon-auth'
 import { getAuthRedirectOrigin } from '../../utils/auth-origin'
 import { isValidPassword, normalizeDisplayName, normalizeEmail } from '../../../shared/domain/auth/validation'
 
@@ -20,28 +19,15 @@ export default defineEventHandler(async (event) => {
   if (!isValidPassword(password)) throw createError({ statusCode: 400, statusMessage: 'A senha deve ter entre 8 e 72 caracteres.' })
   if (!displayName) throw createError({ statusCode: 400, statusMessage: 'Informe um nome entre 2 e 60 caracteres.' })
 
-  const supabase = createSupabaseServerClient(event)
-  let result
-
-  try {
-    result = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { display_name: displayName },
-        emailRedirectTo: new URL('/auth/callback', getAuthRedirectOrigin(event)).toString(),
-      },
-    })
-  } catch (error) {
-    throw createError(classifyAuthProviderFailure(error, 'register'))
-  }
-
-  if (result.error) {
-    throw createError(classifyAuthProviderFailure(result.error, 'register'))
-  }
+  const result = await callNeonAuth<{ token?: string | null; user?: { id: string; email: string; emailVerified?: boolean } }>(event, 'sign-up/email', {
+    email,
+    password,
+    name: displayName,
+    callbackURL: new URL('/auth/callback', getAuthRedirectOrigin(event)).toString(),
+  })
 
   return {
-    user: result.data.user ? { id: result.data.user.id, email: result.data.user.email } : null,
-    requiresEmailConfirmation: !result.data.session,
+    user: result.user ? { id: result.user.id, email: result.user.email } : null,
+    requiresEmailConfirmation: !result.token,
   }
 })

@@ -7,14 +7,14 @@ import { parseCatalogQuery } from '../../../../shared/domain/questions/exam-cata
 import { reviewSearchPattern } from '../../../../shared/domain/questions/review-queue'
 
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const filters = parseCatalogQuery(getQuery(event))
   if (!filters)
     throw createError({
       statusCode: 400,
       statusMessage: 'Filtros de modelos inválidos.',
     })
-  let request = supabase
+  let request = database
     .from('exam_catalog_versions')
     .select(
       'model_id,version,title,description,kind,status,question_count,duration_minutes,edit_revision,created_at',

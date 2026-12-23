@@ -6,12 +6,12 @@ import {
 } from '../../../../../../../utils/exam-catalog-editorial'
 import { isUuid } from '../../../../../../../../shared/domain/common/uuid'
 export default defineEventHandler(async (event) => {
-  const { supabase } = await catalogEditor(event)
+  const { database } = await catalogEditor(event)
   const { id, version } = catalogParams(event, true)
   const reviewId = getRouterParam(event, 'reviewId')
   if (!isUuid(reviewId))
     throw createError({ statusCode: 400, statusMessage: 'Parecer inválido.' })
-  const { data, error } = await supabase
+  const { data, error } = await database
     .from('exam_catalog_reviews')
     .select(
       'id,model_id,version,edit_revision,fingerprint,reviewer_id,reviewer_role,decision,notes,rights,attestations,created_at,content_snapshot',
