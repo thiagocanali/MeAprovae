@@ -96,7 +96,7 @@ Dados fictícios devem ser identificados como demonstração. Questões criadas 
 
 ## Plano mestre e evidências atuais
 
-A [auditoria de retomada de 26/11](docs/MASTER_PLAN_AUDIT_2026-11-26.md) confere GitHub, configuração sem descriptografar segredos, contagens reais e dependências. Auth (#66) e schema do catálogo (#71) permanecem **em draft**, mesmo com CI verde; não são funcionalidades liberadas. A interface das 22 páginas já está [padronizada](docs/UNIFIED_INTERFACE.md). Os gates de homologação e o ponto de retomada estão no diagnóstico.
+A [auditoria de retomada de 26/11](docs/MASTER_PLAN_AUDIT_2026-11-26.md) é um registro histórico anterior ao cutover Neon e às integrações das PRs #66/#71; suas observações sobre drafts e backend Supabase não descrevem o estado atual. O checkpoint vigente está em [PROGRESS.md](PROGRESS.md). A interface das 22 páginas já está [padronizada](docs/UNIFIED_INTERFACE.md).
 
 ## Próximos passos
 
