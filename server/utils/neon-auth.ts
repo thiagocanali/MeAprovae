@@ -152,19 +152,45 @@ export async function getNeonSession(event: H3Event): Promise<NeonAuthSession | 
   }
 }
 
+function getJwtSubject(token: string): string | null {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const claims = JSON.parse(atob(normalized)) as { sub?: unknown }
+    return typeof claims.sub === 'string' ? claims.sub : null
+  } catch {
+    return null
+  }
+}
+
 export async function getNeonJwt(event: H3Event): Promise<string | null> {
   try {
-    // Managed Better Auth exposes the Data API JWT in Set-Auth-Jwt from
-    // GET /get-session. The sign-in response token is not the Data API JWT.
-    const session = await callNeonAuth<NeonAuthSession | null>(event, 'get-session')
-    const token = event.context.neonAuthJwt
-    if (typeof token !== 'string' || token.length === 0) {
+    // Neon Managed Auth exposes a dedicated JWT endpoint. Do not reuse the
+    // opaque session token or assume a sign-in response contains a Data API JWT.
+    event.context.neonAuthJwt = undefined
+    const tokenResponse = await callNeonAuth<{ token?: unknown }>(event, 'token')
+    let token = typeof tokenResponse?.token === 'string' ? tokenResponse.token : null
+
+    // Compatibility fallback for Managed Auth deployments that return the JWT
+    // through Set-Auth-Jwt on get-session instead of the /token response body.
+    if (!token) {
+      event.context.neonAuthJwt = undefined
+      await callNeonAuth<NeonAuthSession | null>(event, 'get-session')
+      token = typeof event.context.neonAuthJwt === 'string' ? event.context.neonAuthJwt : null
+    }
+
+    const subject = token ? getJwtSubject(token) : null
+    const validUuidSubject = Boolean(subject && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(subject))
+    if (!token || !validUuidSubject) {
       const cookieNames = (value: string) => value
         .split(';')
         .map((part) => part.split('=', 1)[0]?.trim())
         .filter((name): name is string => Boolean(name))
-      console.error('[neon-auth] Data API JWT missing after session lookup', {
-        sessionUserPresent: Boolean(session?.user?.id),
+      console.error('[neon-auth] Data API JWT unavailable or missing UUID subject', {
+        tokenPresent: Boolean(token),
+        subjectPresent: Boolean(subject),
+        subjectIsUuid: validUuidSubject,
         requestCookieNames: cookieNames(getHeader(event, 'cookie') || ''),
         forwardedCookieNames: cookieNames(event.context.neonAuthCookie || ''),
         responseCookieNames: ((event.context.neonAuthResponseCookies as string[] | undefined) || [])

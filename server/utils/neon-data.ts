@@ -23,8 +23,11 @@ export function createNeonDataClient(event: H3Event): PostgrestClient {
   return new PostgrestClient(getDataApiUrl(event), {
     fetch: async (input, init) => {
       const token = await getNeonJwt(event)
+      if (!token) {
+        throw createError({ statusCode: 401, statusMessage: 'Sua sessão expirou. Entre novamente para continuar.' })
+      }
       const headers = new Headers(init?.headers)
-      if (token) headers.set('Authorization', 'Bearer ' + token)
+      headers.set('Authorization', 'Bearer ' + token)
       return fetch(input, { ...init, headers, cache: 'no-store' })
     },
   })
