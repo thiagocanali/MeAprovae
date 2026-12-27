@@ -63,6 +63,36 @@ describe('Neon Managed Better Auth proxy', () => {
     expect(String(fetchMock.mock.calls[0]![0])).toBe('https://auth.example.test/app/auth/token')
   })
 
+  it('falls back to the session JWT header when the Managed Auth token route is unavailable', async () => {
+    const token = 'eyJhbGciOiJub25lIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC04MDAwMDAwMDAwMDEiLCJyb2xlIjoiYXV0aGVudGljYXRlZCJ9.signature'
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'Not found' }), {
+        status: 404, headers: { 'content-type': 'application/json' },
+      }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ user: { id: 'u-1', email: 'u@example.test' } }), {
+        headers: { 'content-type': 'application/json', 'set-auth-jwt': token },
+      }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const response = await request(eventHandler(async (event) => ({ token: await getNeonJwt(event) })))
+    expect(await response.json()).toEqual({ token })
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+      'https://auth.example.test/app/auth/token',
+      'https://auth.example.test/app/auth/get-session',
+    ])
+  })
+
+  it('does not hide Managed Auth server errors behind the compatibility fallback', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: 'Temporarily unavailable' }), {
+      status: 503, headers: { 'content-type': 'application/json' },
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const response = await request(eventHandler(async (event) => ({ token: await getNeonJwt(event) })))
+    expect(response.status).toBe(503)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('rejects a JWT without a UUID subject rather than sending an unauthenticated Data API request', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ token: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJub3QtYS11dWlkIn0.signature' }), {
       headers: { 'content-type': 'application/json' },
