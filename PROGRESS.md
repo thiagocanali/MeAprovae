@@ -1,5 +1,41 @@
 # PROGRESS.md — execução e entregas
 
+## Checkpoint atual — 2026-12-27 (após PR #86)
+
+Esta seção supersede os estados operacionais contraditórios dos checkpoints históricos abaixo. Os registros anteriores foram preservados como histórico, não como descrição do estado atual.
+
+### Repositório e publicação
+- Repositório: `thiagocanali/MeAprovae`; branch padrão: `main`.
+- PRs abertas: nenhuma na consulta de 27/12/2026.
+- PR #66 (proteções de Auth/SSR) integrada em 11/12/2026; PR #71 (catálogo editorial) integrada em 20/12/2026.
+- PR #85 integrada em 27/12/2026: token de sessão do Neon Managed Auth via `/token`, validação do subject e proteção contra consulta anônima à Data API quando não há JWT.
+- PR #86 integrada em 27/12/2026: fallback para `/get-session` e `Set-Auth-Jwt` quando `/token` responde 404/405; erros 5xx não são ocultados pelo fallback.
+- Merge da PR #86: `07c8e3cdfca8e5831444943734929a70a3973c7e`. CI pós-merge #500 aprovada nos três jobs (`database`, `validate`, `catalog-integration`): https://github.com/thiagocanali/MeAprovae/actions/runs/52187810479.
+- Deployment Vercel Production do mesmo commit: READY, alias `https://meaprovae.vercel.app`.
+- A consulta de erros de runtime para `/api/auth/login` e `/api/auth/register` nas últimas 24h não encontrou erros. Isso não prova autenticação bem-sucedida nem substitui teste funcional com conta real.
+
+### Backend e dados
+- Neon branch `main`: Neon Managed Auth e Data API em uso; 30 migrations versionadas registradas com SHA-256 e 32 tabelas públicas verificadas em 23/12/2026.
+- A função `public.sync_current_auth_user` deriva a identidade de `auth.uid()`; não aceita ID nem papel administrativo fornecido pelo cliente.
+- Banco Supabase legado e dados anteriores foram preservados durante o cutover; não houve exclusão ou migração automática de contas antigas.
+- Retrato editorial registrado: 60 questões publicadas e 200 rascunhos; quatro concursos no catálogo. Rascunhos não são elegíveis para estudantes e não devem ser publicados sem revisão editorial humana, procedência/direitos e validação de gabarito/explicação.
+
+### Pendências reais e próximos passos
+1. **Homologação Auth hospedado:** aguardar o usuário testar o login da conta antiga em produção. Não solicitar nem manipular senha. Se falhar, coletar logs recentes com minimização de dados e diagnosticar antes de qualquer alteração.
+2. **Recuperação de senha:** configurar e testar um provedor SMTP próprio antes de declarar recuperação por e-mail disponível.
+3. **Conteúdo:** definir matriz curricular e objetivos por assunto; revisar as 60 publicadas e os 200 rascunhos; registrar autoria/IA/licença/fonte; conferir gabaritos e explicações; publicar somente após revisão humana.
+4. **Simulados editoriais:** evoluir o catálogo versionado em lotes pequenos, sem multiplicar combinações de um acervo reduzido nem confundir modelos em rascunho com catálogo publicado.
+5. **Qualidade de produto:** concluir testes responsivos e de acessibilidade nos fluxos reais, mantendo dados pessoais e sessões privadas isolados.
+
+### Limites de segurança e operação
+- Não recriar contas, alterar senhas, excluir dados, aplicar migrations ou alterar permissões de produção como atalho para contornar falhas de autenticação.
+- Não declarar login corrigido até confirmação funcional do usuário. CI verde e deployment READY validam o código/publicação, não a jornada autenticada hospedada.
+- Não publicar questões geradas automaticamente nem importar conteúdo protegido sem autorização.
+- Não fazer force push, bypass de checks ou merges fora dos gates do repositório.
+
+---
+
+
 ## 2026-12-23 — cutover Neon main e correção do Auth (em andamento)
 
 - Esta atualização supersede os gates de produção registrados em checkpoints anteriores; a autorização explícita para o cutover foi recebida em 23/12/2026.
