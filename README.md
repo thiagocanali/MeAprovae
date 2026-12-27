@@ -32,7 +32,7 @@ A aplicação usa **Nuxt 4 + Vue 3 + TypeScript**. Backend: Neon PostgreSQL, Neo
 - [Acesso editorial](server/utils/admin.ts): papel consultado no banco, separado da autenticação.
 - [Testes unitários](tests/unit/) e [CI](.github/workflows/ci.yml): regras de estudo e verificação SQL em PostgreSQL descartável.
 
-A [apresentação pública](https://meaprovae.vercel.app) está disponível. Isso não comprova homologação de todos os fluxos autenticados. As PRs [#66](https://github.com/thiagocanali/MeAprovae/pull/66) e [#71](https://github.com/thiagocanali/MeAprovae/pull/71) permanecem entregas em revisão, separadas da `main`.
+A [apresentação pública](https://meaprovae.vercel.app) está disponível. As PRs [#66](https://github.com/thiagocanali/MeAprovae/pull/66) (proteções de Auth/SSR) e [#71](https://github.com/thiagocanali/MeAprovae/pull/71) (catálogo editorial) foram integradas à `main`; não são mais propostas em revisão. A homologação completa de todos os fluxos hospedados continua distinta da aprovação de CI e exige evidência de uso real.
 
 ## Executar localmente
 
@@ -80,17 +80,15 @@ Os testes unitários não substituem testes SQL nem homologação com Auth hospe
 
 ## Status atual
 
-**Fase:** migração do backend para Neon em homologação. A aplicação contém cadastro/login Better Auth, catálogo, tentativas, favoritos, revisão, desempenho e administração editorial com importação em lote. A migration 0016 de dificuldade revisada foi portada e verificada na suíte PostgreSQL descartável.
+**Fase:** backend principal em Neon PostgreSQL, Neon Managed Better Auth e Neon Data API. O cutover de produção foi realizado em 23/12/2026, com 30 migrations versionadas registradas por checksum e 32 tabelas públicas verificadas. O código de autenticação foi atualizado nas PRs #85 e #86 para obter o JWT de sessão pelo endpoint Managed Auth `/token`, validar seu subject e manter fallback compatível com `/get-session` somente quando a rota de token não estiver disponível (404/405). A PR #86 está integrada e publicada em produção.
 
-Os simulados em modo estudo têm sessão persistida, retomada sem renovar o prazo, histórico e resultado privado. Prazo e correção são controlados no banco. A integração descartável percorre navegador, cookies, APIs, PostgREST/JWT e PostgreSQL com um fixture local exclusivo de identidade. Isso não substitui validação com Neon Managed Better Auth hospedado. Veja [simulados persistidos](docs/EXAM_SESSIONS.md) e [evidências da entrega](docs/EXAM_SESSION_DELIVERY_2026-11-11.md).
+O deploy de produção do commit `07c8e3c` está READY e a CI pós-merge correspondente passou nos jobs `database`, `validate` e `catalog-integration`. Isso comprova build/testes e publicação do código, mas **não comprova que todas as jornadas hospedadas de cadastro/login/logout foram homologadas com uma conta real**. O login da conta antiga ainda requer confirmação manual do usuário; não registrar credenciais em issues, logs ou conversas. A recuperação de senha por e-mail também depende de provedor SMTP próprio configurado para produção.
 
-O [painel de desempenho](docs/PERFORMANCE_OVERVIEW.md) oferece 7/30/90 dias, fusos São Paulo/UTC, agregações exatas de tentativas e gráficos de resultados dos simulados.
+O código de catálogo editorial da PR #71 e as proteções de Auth/SSR da PR #66 foram integrados. O acervo documentado permanece com **60 questões publicadas e 200 rascunhos (260 no total)**; rascunhos não são conteúdo disponível a estudantes. As 100 questões autorais do lote de Matemática e os modelos temáticos continuam dependendo de revisão humana, direitos/procedência e critérios editoriais antes de publicação. O [importador](docs/CONTENT_IMPORT.md) recebe conteúdo como rascunho e não publica automaticamente.
 
-A [comparação voluntária de prática](docs/STUDY_COMPARISON.md) usa as mesmas 20 questões e mês por concurso, com média agregada somente após adesão e amostra mínima de dez outros participantes. Não há ranking ou dados individuais de terceiros.
+Os simulados em modo estudo têm sessão persistida, retomada sem renovar o prazo, histórico e resultado privado. Veja [simulados persistidos](docs/EXAM_SESSIONS.md) e [evidências da entrega](docs/EXAM_SESSION_DELIVERY_2026-11-11.md). O [painel de desempenho](docs/PERFORMANCE_OVERVIEW.md) oferece 7/30/90 dias, fusos São Paulo/UTC e agregações de tentativas. A [comparação voluntária de prática](docs/STUDY_COMPARISON.md) usa amostra agregada mínima e não expõe dados individuais de terceiros.
 
-O acervo tem **60 questões publicadas e 200 rascunhos (260 no total)**. A [ampliação de 25/11](docs/CONTENT_EXPANSION_2026-11-25.md) instalou 100 novas autorais de matemática e três concursos históricos, além de organizar 36 referências oficiais — 21 pares de PDFs conferidos e 15 referências para consulta na fonte — em `/app/provas-oficiais`. Os 20 novos cadernos temáticos permanecem rascunhos, sem publicação no modo interativo. O [primeiro lote original de matemática](docs/ORIGINAL_MATH_RELEASE_001.md) mantém suas 100 questões em rascunho, com 20 famílias de problemas, assistência de IA declarada e gabaritos conferidos automaticamente. A revisão humana e a publicação dessas novas questões continuam pendentes. A página `/admin/acervo` acompanha seus estados e abre cada item no editor. A auditoria anterior encontrou 32 sem URL de fonte e dificuldades ainda sem revisão individual. A triagem em [CONTENT_REVIEW_2026-11-07.md](docs/CONTENT_REVIEW_2026-11-07.md) permanece pendente: precisão de itens, fontes, direitos e classificação pedagógica devem ser revisados antes da expansão. Gabaritos e explicações associados não comprovam qualidade editorial. O [importador](docs/CONTENT_IMPORT.md) recebe conteúdo como rascunho e não publica automaticamente.
-
-Consulte [PROGRESS.md](PROGRESS.md) para o registro atual, [auditoria técnica](docs/AUDIT_2026-11-11.md) e [ENVIRONMENT.md](ENVIRONMENT.md) para ambiente e limites de validação.
+Consulte [PROGRESS.md](PROGRESS.md) para o registro atual e os limites de validação. A documentação de deploy está em [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Princípio sobre dados demonstrativos
 
