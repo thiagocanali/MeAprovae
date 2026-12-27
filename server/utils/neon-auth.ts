@@ -169,7 +169,17 @@ export async function getNeonJwt(event: H3Event): Promise<string | null> {
     // Neon Managed Auth exposes a dedicated JWT endpoint. Do not reuse the
     // opaque session token or assume a sign-in response contains a Data API JWT.
     event.context.neonAuthJwt = undefined
-    const tokenResponse = await callNeonAuth<{ token?: unknown }>(event, 'token')
+    let tokenResponse: { token?: unknown } | null = null
+    try {
+      tokenResponse = await callNeonAuth<{ token?: unknown }>(event, 'token')
+    } catch (error) {
+      const statusCode = error && typeof error === 'object' && 'statusCode' in error
+        ? (error as { statusCode?: unknown }).statusCode
+        : undefined
+      // Older Managed Auth deployments may not expose /token. Only treat
+      // route/method absence as a compatibility signal; preserve real outages.
+      if (statusCode !== 404 && statusCode !== 405) throw error
+    }
     let token = typeof tokenResponse?.token === 'string' ? tokenResponse.token : null
 
     // Compatibility fallback for Managed Auth deployments that return the JWT
